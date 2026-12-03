@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_ScaleRaw_EndPoints" Id="{50214cc6-540f-4624-a99c-8caab0c3643c}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'ScaleRaw maps the end points' }
+{ attribute 'Category' := 'ExampleLib/02 Floating point' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_ScaleRaw_EndPoints EXTENDS FB_TestCaseBase
+VAR
+    Config : ST_ScaleConfig := (RawLow := 0, RawHigh := 32767, EuLow := 0.0, EuHigh := 100.0);
+    Result : ST_ScaleResult;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Never compare floating-point results with AssertEqual: compare within a tolerance.
+Result := ScaleRaw(Raw := 0, Config := Config);
+AssertTrue(bCondition := Result.IsValid, sMessage := 'Configuration should be valid');
+AssertAbsEqual(fActual := Result.Value, fExpected := 0.0, fTolerance := 1.0E-9,
+               sMessage := 'Raw 0 should scale to 0 %');
+
+Result := ScaleRaw(Raw := 32767, Config := Config);
+AssertAbsEqual(fActual := Result.Value, fExpected := 100.0, fTolerance := 1.0E-9,
+               sMessage := 'Raw 32767 should scale to 100 %');
+
+// 16384 is not exactly half of 32767, so the tolerance is chosen to say
+// "about 50 %" rather than to hide a real error.
+Result := ScaleRaw(Raw := 16384, Config := Config);
+AssertAbsEqual(fActual := Result.Value, fExpected := 50.0, fTolerance := 0.01,
+               sMessage := 'Mid-scale should be about 50 %');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{c5078b27-e97d-43b8-b3ce-f4d721a91e2f}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

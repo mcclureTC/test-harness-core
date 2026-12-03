@@ -1,0 +1,42 @@
+# Azure DevOps pipeline sketch for TF1140 tests.
+# Runs on a self-hosted Windows agent that has TwinCAT XAE, TF1140 (full licence,
+# not the 7-day trial) and a reachable runtime. Adjust names and paths.
+trigger:
+  branches:
+    include: [ main ]
+
+pool:
+  name: TwinCAT-Agents          # self-hosted pool with TwinCAT installed
+
+variables:
+  TcTestClient: 'C:\Program Files (x86)\Beckhoff\TwinCAT\Functions\TF1140-TestFramework\TcTestClientCli\TcTestClientCli.exe'   # TF1140 2.0.6 default
+  TargetNetId: '127.0.0.1.1.1'                                       # local runtime on the agent
+  ExpectedTests: 24                                                  # without the failing tests
+
+steps:
+  - checkout: self
+
+  # 1. Build the solution and activate ExampleLibTests as the boot project on the target.
+  #    This is site-specific (TwinCAT Automation Interface script, or your existing
+  #    build tooling). TF1140 does not do it for you.
+  - powershell: |
+      Write-Host "Build + activate the test project here."
+    displayName: Build and activate test project
+
+  # 2. Run the tests and gate on the JUnit result.
+  - powershell: >
+      .\ci\Run-Tf1140Tests.ps1
+      -ClientPath "$(TcTestClient)"
+      -Target "$(TargetNetId)"
+      -ResultFile "$(Build.ArtifactStagingDirectory)\tf1140.junit.xml"
+      -ExpectedTestCount $(ExpectedTests)
+      -Mode restart
+    displayName: Run TF1140 tests
+
+  # 3. Publish results so they show on the pipeline's Tests tab, even on failure.
+  - task: PublishTestResults@2
+    condition: always()
+    inputs:
+      testResultsFormat: JUnit
+      testResultsFiles: '$(Build.ArtifactStagingDirectory)\tf1140.junit.xml'
+      testRunTitle: TF1140

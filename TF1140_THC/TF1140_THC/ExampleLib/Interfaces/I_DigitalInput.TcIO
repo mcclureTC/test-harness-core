@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <Itf Name="I_DigitalInput" Id="{8c9f346a-3419-452d-a77a-35c518c382f0}">
+    <Declaration><![CDATA[// A single digital signal the program reads.
+INTERFACE I_DigitalInput EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Property Name="Value" Id="{c3273107-766d-4db6-9582-6874386ecdd4}">
+      <Declaration><![CDATA[PROPERTY Value : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{192708a8-c7a9-46ae-85f0-c30605077cd2}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

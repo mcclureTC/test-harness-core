@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <GVL Name="GVL_ValveFixture" Id="{8c8c680b-c76b-4b10-bdc9-7632df79c5a9}">
+    <Declaration><![CDATA[// A shared fixture: one valve and its doubles, used by Prep_ValveOpened and the test
+// that runs after it. Anything shared must be reset by whoever uses it first.
+{attribute 'qualified_only'}
+VAR_GLOBAL
+    Clock          : FakeClock;
+    OpenFeedback   : FakeDigitalInput;
+    ClosedFeedback : FakeDigitalInput;
+    Command        : SpyDigitalOutput;
+    Valve          : ValveController(
+                        Name           := 'V-Fixture',
+                        Command        := GVL_ValveFixture.Command,
+                        OpenFeedback   := GVL_ValveFixture.OpenFeedback,
+                        ClosedFeedback := GVL_ValveFixture.ClosedFeedback,
+                        Clock          := GVL_ValveFixture.Clock,
+                        TravelTimeout  := T#2S);
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

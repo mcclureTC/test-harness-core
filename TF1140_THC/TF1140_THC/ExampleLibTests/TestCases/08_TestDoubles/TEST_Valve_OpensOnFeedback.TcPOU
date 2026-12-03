@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_Valve_OpensOnFeedback" Id="{78972105-8e91-4c3a-8acb-d379d02ceb54}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'Valve opens when the open switch is made' }
+{ attribute 'Category' := 'ExampleLib/08 Test doubles' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_Valve_OpensOnFeedback EXTENDS FB_TestCaseBase
+VAR
+    // Fakes stand in for the I/O and the clock; the valve cannot tell the difference.
+    Clock          : FakeClock;
+    OpenFeedback   : FakeDigitalInput;
+    ClosedFeedback : FakeDigitalInput;
+    Command        : SpyDigitalOutput;
+    Valve          : ValveController(Name := 'V1', Command := Command, OpenFeedback := OpenFeedback,
+                                     ClosedFeedback := ClosedFeedback, Clock := Clock, TravelTimeout := T#2S);
+    ActualState    : E_ValveState;
+    ExpectedState  : E_ValveState;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange: closed valve, nothing recorded yet.
+Clock.SetNow(Value := T#0S);
+OpenFeedback.SetValue(NewValue := FALSE);
+ClosedFeedback.SetValue(NewValue := TRUE);
+Valve.Reset();
+Valve.CyclicLogic();
+Command.ResetSpy();
+
+// Act 1: command the move.
+Valve.Open();
+ActualState := Valve.State;
+ExpectedState := E_ValveState.Opening;
+AssertEqual(anyActual := ActualState, anyExpected := ExpectedState, sMessage := 'Opening right after Open()');
+AssertTrue(bCondition := Command.Value, sMessage := 'Solenoid energised');
+
+// Act 2: the valve travels for 500 ms and the switches change over.
+Clock.Advance(Delta := T#500MS);
+ClosedFeedback.SetValue(NewValue := FALSE);
+OpenFeedback.SetValue(NewValue := TRUE);
+Valve.CyclicLogic();
+
+ExpectedState := E_ValveState.Open;
+ActualState := Valve.State;
+AssertEqual(anyActual := ActualState, anyExpected := ExpectedState, sMessage := 'Open once the open switch is made');
+AssertFalse(bCondition := Valve.HasFault, sMessage := 'No fault on a normal move');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{d4264e1c-b0e0-44cb-ada6-017ccf377681}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

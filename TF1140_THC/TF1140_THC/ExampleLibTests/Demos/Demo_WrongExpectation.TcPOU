@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Demo_WrongExpectation" Id="{2bc1313d-19c9-4912-80bd-d87d265f5953}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'DEMO wrong expectation (fails on purpose)' }
+{ attribute 'Category' := 'ExampleLib/99 Demos' }
+{ attribute 'Owner'    := 'Demos' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK Demo_WrongExpectation EXTENDS FB_TestCaseBase
+VAR
+    Actual   : T_MaxString;
+    Expected : T_MaxString;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// The code is right; the expectation is wrong (no brackets). Run it to see what a
+// failure looks like in the client, then read the message and fix the test.
+Actual := FormatAlarmText(Code := 1001, Source := 'V1', Message := 'open feedback timeout');
+Expected := 'E1001 V1: open feedback timeout';
+AssertEqual(anyActual := Actual, anyExpected := Expected, sMessage := 'DEMO: this expectation is deliberately wrong');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{0a472df2-10cd-4ca0-8719-f1a19a99381c}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <Itf Name="I_Clock" Id="{41e70629-ec05-4c72-b910-797faabf9be5}">
+    <Declaration><![CDATA[// A source of monotonic time. Injected so that time-dependent logic can be tested
+// with a fake clock instead of waiting in real time.
+INTERFACE I_Clock EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Property Name="Now" Id="{d6051cfe-bdda-4f3f-b034-24d5894107b3}">
+      <Declaration><![CDATA[PROPERTY Now : TIME
+]]></Declaration>
+      <Get Name="Get" Id="{4e020ce6-b713-4794-8767-13375e3a61ca}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

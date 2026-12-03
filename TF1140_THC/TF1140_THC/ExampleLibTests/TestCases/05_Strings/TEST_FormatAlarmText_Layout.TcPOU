@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_FormatAlarmText_Layout" Id="{1c85a9f4-ab66-48d4-be6d-613c391c5c40}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'FormatAlarmText layout' }
+{ attribute 'Category' := 'ExampleLib/05 Strings' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_FormatAlarmText_Layout EXTENDS FB_TestCaseBase
+VAR
+    Actual   : T_MaxString;
+    Expected : T_MaxString;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Actual := FormatAlarmText(Code := 1001, Source := 'V1', Message := 'open feedback timeout');
+
+// The whole string, exactly...
+Expected := 'E1001 [V1]: open feedback timeout';
+AssertEqual(anyActual := Actual, anyExpected := Expected, sMessage := 'Full alarm text');
+
+// ...or only the part that matters, so the test survives harmless wording changes.
+// Called positionally, which works whatever the parameter names are.
+AssertContains(sHaystack := Actual, sNeedle := '[V1]', sMessage := 'Alarm text names the source in brackets');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{3a48778f-2767-4ae4-be4a-c3b8e8a62188}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

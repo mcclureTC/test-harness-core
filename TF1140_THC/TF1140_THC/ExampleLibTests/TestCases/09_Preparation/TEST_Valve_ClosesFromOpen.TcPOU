@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_Valve_ClosesFromOpen" Id="{98363d60-7cb3-46c1-b624-0b8f09f3d8b5}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'Valve closes from open (with preparation)' }
+{ attribute 'Category' := 'ExampleLib/09 Preparation' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_Valve_ClosesFromOpen EXTENDS FB_TestCaseBasePrep
+VAR
+    ActualState   : E_ValveState;
+    ExpectedState : E_ValveState;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Prep_ValveOpened has already run and left GVL_ValveFixture.Valve open.
+// This body only contains what this test is about.
+GVL_ValveFixture.Valve.Close();
+AssertFalse(bCondition := GVL_ValveFixture.Command.Value, sMessage := 'Solenoid released by Close()');
+
+GVL_ValveFixture.Clock.Advance(Delta := T#300MS);
+GVL_ValveFixture.OpenFeedback.SetValue(NewValue := FALSE);
+GVL_ValveFixture.ClosedFeedback.SetValue(NewValue := TRUE);
+GVL_ValveFixture.Valve.CyclicLogic();
+
+ActualState := GVL_ValveFixture.Valve.State;
+ExpectedState := E_ValveState.Closed;
+AssertEqual(anyActual := ActualState, anyExpected := ExpectedState, sMessage := 'Closed once the closed switch is made');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{0146bb8f-3ba2-4993-aa9d-1ab03c1d7b19}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_ScaleRaw_ClampsOutOfRange" Id="{18c532e1-353d-4bfc-9408-5c05e4d39dd6}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'ScaleRaw clamps values outside the range' }
+{ attribute 'Category' := 'ExampleLib/02 Floating point' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_ScaleRaw_ClampsOutOfRange EXTENDS FB_TestCaseBase
+VAR
+    Config         : ST_ScaleConfig := (RawLow := 0, RawHigh := 32767, EuLow := 0.0, EuHigh := 100.0);
+    Result         : ST_ScaleResult;
+    ExpectedValue  : LREAL := 0.0;         // %
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Boundary tests: just below the range, at the edge, and the most extreme input.
+Result := ScaleRaw(Raw := -1, Config := Config);
+AssertTrue(bCondition := Result.IsClamped, sMessage := 'Raw -1 should be flagged as clamped');
+AssertIsInRange(fActual := Result.Value, fLower := 0.0, fUpper := 100.0,
+                sMessage := 'Clamped value must stay inside 0..100 %');
+
+Result := ScaleRaw(Raw := 32767, Config := Config);
+AssertFalse(bCondition := Result.IsClamped, sMessage := 'The top of the range is not clamped');
+
+// The most extreme input, field by field. ST_ScaleResult has 6 padding bytes after
+// its two BOOLs, and assigning a struct copies its padding too: Result carries
+// whatever ScaleRaw's return value held there, so comparing the whole struct
+// (TestValueCompare or AssertEqual) can fail with every field equal.
+// 0.0 is exact here, so comparing the LREAL exactly is safe.
+Result := ScaleRaw(Raw := -32768, Config := Config);
+AssertEqual(anyActual := Result.Value, anyExpected := ExpectedValue,
+            sMessage := 'Raw -32768 should clamp to 0 %');
+AssertTrue(bCondition := Result.IsValid, sMessage := 'Raw -32768 should still be valid');
+AssertTrue(bCondition := Result.IsClamped, sMessage := 'Raw -32768 should be flagged as clamped');
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{505305ce-6d96-4e40-94b7-a028294e784e}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

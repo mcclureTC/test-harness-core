@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_LevelSwitch_Hysteresis" Id="{5c1117e1-50bd-41e7-80c4-18ec8f8e3848}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'LevelSwitch switches with hysteresis' }
+{ attribute 'Category' := 'ExampleLib/04 Booleans and state' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_LevelSwitch_Hysteresis EXTENDS FB_TestCaseBase
+VAR
+    Switch : LevelSwitch(OnLevel := 80.0, OffLevel := 20.0);
+    IsOn   : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// A sequence of inputs tells a story; each assertion message says what should be true now.
+Switch.Reset();
+
+IsOn := Switch.CyclicLogic(Level := 50.0);
+AssertFalse(bCondition := IsOn, sMessage := 'Starts off; 50 is inside the dead band');
+
+IsOn := Switch.CyclicLogic(Level := 80.0);
+AssertTrue(bCondition := IsOn, sMessage := 'Switches on at exactly the on level');
+
+IsOn := Switch.CyclicLogic(Level := 50.0);
+AssertTrue(bCondition := IsOn, sMessage := 'Stays on inside the dead band');
+
+IsOn := Switch.CyclicLogic(Level := 20.0);
+AssertFalse(bCondition := IsOn, sMessage := 'Switches off at exactly the off level');
+
+IsOn := Switch.CyclicLogic(Level := 50.0);
+AssertFalse(bCondition := IsOn, sMessage := 'Stays off inside the dead band');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{921c33fa-a525-473c-af54-d799a900dbfc}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

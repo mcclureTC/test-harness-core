@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_TagRegistry_UnknownIsNull" Id="{b33a6bf4-8907-4cdc-b5a6-a74752e5fed9}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TagRegistry returns null for an unknown tag' }
+{ attribute 'Category' := 'ExampleLib/06 Pointers' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_TagRegistry_UnknownIsNull EXTENDS FB_TestCaseBase
+VAR
+    Registry    : TagRegistry;
+    Temperature : LREAL;
+    Found       : POINTER TO LREAL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Registry.Clear();
+Registry.Register(TagName := 'Temp', Address := ADR(Temperature));
+
+Found := Registry.Lookup(TagName := 'Pressure');
+AssertIsNull(pValue := Found, sMessage := 'An unknown tag must return a null pointer');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{f1142732-69ce-4ddc-b781-275a152ae7b7}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

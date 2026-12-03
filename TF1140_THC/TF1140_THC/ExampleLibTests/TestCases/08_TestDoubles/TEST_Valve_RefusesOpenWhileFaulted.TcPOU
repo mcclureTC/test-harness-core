@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_Valve_RefusesOpenWhileFaulted" Id="{cd2a7cca-ba13-41cd-941c-c49b50147ce8}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'Valve refuses to open while faulted' }
+{ attribute 'Category' := 'ExampleLib/08 Test doubles' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_Valve_RefusesOpenWhileFaulted EXTENDS FB_TestCaseBase
+VAR
+    Clock          : FakeClock;
+    OpenFeedback   : FakeDigitalInput;
+    ClosedFeedback : FakeDigitalInput;
+    Command        : SpyDigitalOutput;
+    Valve          : ValveController(Name := 'V1', Command := Command, OpenFeedback := OpenFeedback,
+                                     ClosedFeedback := ClosedFeedback, Clock := Clock, TravelTimeout := T#2S);
+    Accepted       : BOOL;
+    ActualState    : E_ValveState;
+    ExpectedState  : E_ValveState;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Clock.SetNow(Value := T#0S);
+OpenFeedback.SetValue(NewValue := FALSE);
+ClosedFeedback.SetValue(NewValue := TRUE);
+Valve.Reset();
+Valve.CyclicLogic();
+Valve.Open();
+Clock.Advance(Delta := T#3S);
+Valve.CyclicLogic();
+Command.ResetSpy();
+
+Accepted := Valve.Open();
+
+AssertFalse(bCondition := Accepted, sMessage := 'Open() must be refused while faulted');
+AssertFalse(bCondition := Command.Value, sMessage := 'Solenoid must stay off');
+ActualState := Valve.State;
+ExpectedState := E_ValveState.Faulted;
+AssertEqual(anyActual := ActualState, anyExpected := ExpectedState, sMessage := 'Still faulted');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{d6062573-1e19-4884-9c0d-b33bb435afcc}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_ScaleRaw_TableDriven" Id="{bd1ce9f6-e711-406a-bb84-13f72e3443fd}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'ScaleRaw table of cases' }
+{ attribute 'Category' := 'ExampleLib/02 Floating point' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_ScaleRaw_TableDriven EXTENDS FB_TestCaseBase
+VAR CONSTANT
+    CaseCount : UDINT := 5;
+END_VAR
+VAR
+    Config   : ST_ScaleConfig := (RawLow := 0, RawHigh := 1000, EuLow := -50.0, EuHigh := 150.0);
+    Raws     : ARRAY[0..CaseCount - 1] OF INT   := [0, 250, 500, 1000, 1200];
+    Expected : ARRAY[0..CaseCount - 1] OF LREAL := [-50.0, 0.0, 50.0, 150.0, 150.0];
+    Index    : UDINT;
+    Result   : ST_ScaleResult;
+    Message  : T_MaxString;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// One test case, many input/expected pairs. Put the case number in the message so a
+// failure says which row broke.
+Index := 0;
+WHILE Index < CaseCount DO
+    Result := ScaleRaw(Raw := Raws[Index], Config := Config);
+    Message := CONCAT('Row ', UDINT_TO_STRING(Index));
+    AssertAbsEqual(fActual := Result.Value, fExpected := Expected[Index], fTolerance := 1.0E-9,
+                   sMessage := Message);
+    Index := Index + 1;
+END_WHILE
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{8cbd4e1b-20ee-4a83-872e-f0b0fa74180a}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

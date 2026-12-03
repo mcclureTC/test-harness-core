@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_MovingAverage_DropsOldest" Id="{2b5b1ce7-b870-4e25-9894-35d1b8a97c1b}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'MovingAverage drops the oldest sample' }
+{ attribute 'Category' := 'ExampleLib/03 Comparisons' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_MovingAverage_DropsOldest EXTENDS FB_TestCaseBase
+VAR
+    Average       : MovingAverage;
+    Index         : UDINT;
+    ActualCount   : UDINT;
+    ExpectedCount : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// One outlier, then a full window (8) of ordinary samples pushes it out.
+Average.Reset();
+Average.AddSample(Sample := 100.0);
+Index := 0;
+WHILE Index < 8 DO
+    Average.AddSample(Sample := 1.0);
+    Index := Index + 1;
+END_WHILE
+
+ActualCount := Average.Count;
+ExpectedCount := 8;
+AssertEqual(anyActual := ActualCount, anyExpected := ExpectedCount,
+            sMessage := 'Count is capped at the window size');
+AssertIsLessThan(fActual := Average.Maximum, fBorder := 100.0,
+                 sMessage := 'The outlier should have left the window');
+AssertAbsEqual(fActual := Average.Average, fExpected := 1.0, fTolerance := 1.0E-9,
+               sMessage := 'Average of the remaining samples');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{7add2427-3016-4a71-ae95-a4ffce6b1be1}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

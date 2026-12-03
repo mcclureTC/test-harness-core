@@ -1,0 +1,63 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_Valve_FaultsOnTimeout" Id="{290201d8-7e8b-489b-a4fd-d26c2321e99b}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'Valve faults when the open switch never arrives' }
+{ attribute 'Category' := 'ExampleLib/08 Test doubles' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_Valve_FaultsOnTimeout EXTENDS FB_TestCaseBase
+VAR
+    Clock          : FakeClock;
+    OpenFeedback   : FakeDigitalInput;
+    ClosedFeedback : FakeDigitalInput;
+    Command        : SpyDigitalOutput;
+    Valve          : ValveController(Name := 'V1', Command := Command, OpenFeedback := OpenFeedback,
+                                     ClosedFeedback := ClosedFeedback, Clock := Clock, TravelTimeout := T#2S);
+    ActualState    : E_ValveState;
+    UnwantedState  : E_ValveState;
+    ActualCode     : UDINT;
+    ExpectedCode   : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// The failure path, which is the one that matters on site, tested without waiting 2 s.
+Clock.SetNow(Value := T#0S);
+OpenFeedback.SetValue(NewValue := FALSE);
+ClosedFeedback.SetValue(NewValue := TRUE);
+Valve.Reset();
+Valve.CyclicLogic();
+
+Valve.Open();
+ClosedFeedback.SetValue(NewValue := FALSE);     // it leaves closed but never reaches open
+
+Clock.Advance(Delta := T#1999MS);
+Valve.CyclicLogic();
+AssertFalse(bCondition := Valve.HasFault, sMessage := 'No fault 1 ms before the timeout');
+
+Clock.Advance(Delta := T#1MS);
+Valve.CyclicLogic();
+AssertTrue(bCondition := Valve.HasFault, sMessage := 'Fault at exactly the timeout');
+
+ActualState := Valve.State;
+UnwantedState := E_ValveState.Open;
+AssertNotEqual(anyActual := ActualState, anyExpected := UnwantedState,
+               sMessage := 'A timed-out valve must never report Open');
+
+ActualCode := Valve.FaultCode;
+ExpectedCode := 1001;
+AssertEqual(anyActual := ActualCode, anyExpected := ExpectedCode, sMessage := 'Open-timeout fault code');
+AssertContains(sHaystack := Valve.FaultText, sNeedle := 'open feedback timeout', sMessage := 'Alarm text explains the fault');
+AssertFalse(bCondition := Command.Value, sMessage := 'Solenoid dropped on fault');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{7a0cb0ef-977a-47e5-8b2e-718c5220df4e}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

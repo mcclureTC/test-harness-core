@@ -1,0 +1,135 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="MovingAverage" Id="{a8bef7db-f3cc-42b5-84f9-b705305d053a}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK MovingAverage
+VAR CONSTANT
+    WindowSize : UDINT := 8;    // number of most recent samples kept
+END_VAR
+VAR
+    _Samples : ARRAY[0..WindowSize - 1] OF LREAL;
+    _Next    : UDINT;           // index the next sample is written to
+    _Count   : UDINT;           // number of valid samples, at most WindowSize
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+    MovingAverage
+
+    Keeps the last WindowSize samples in a ring buffer and reports their average,
+    minimum and maximum. Once the window is full, each new sample replaces the oldest.
+    All statistics are 0.0 while no sample has been added.
+*)
+]]></ST>
+    </Implementation>
+    <Method Name="AddSample" Id="{c7bb6d4e-2330-4198-9241-1f80bd9d69f2}">
+      <Declaration><![CDATA[METHOD PUBLIC AddSample : BOOL
+VAR_INPUT
+    Sample : LREAL;     // the new measurement
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Samples[_Next] := Sample;
+_Next := (_Next + 1) MOD WindowSize;
+IF _Count < WindowSize THEN
+    _Count := _Count + 1;
+END_IF
+AddSample := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{bd0c4b28-d8cb-40eb-a309-4582407f5f8b}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Next := 0;
+_Count := 0;
+Reset := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Count" Id="{944b0f16-f818-431d-ad9c-1f03ca396861}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Count : UDINT
+]]></Declaration>
+      <Get Name="Get" Id="{b414189c-4dd0-41d9-801f-7fe5c44d3f0f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Count := _Count;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Average" Id="{0a58dfbe-5e95-4d38-8d4b-1d1590409acc}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Average : LREAL
+]]></Declaration>
+      <Get Name="Get" Id="{ae35ae80-2f6a-4ca5-aa3d-78a286d6f123}">
+        <Declaration><![CDATA[VAR
+    Index : UDINT;
+    Sum   : LREAL;
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Average := 0.0;
+IF _Count = 0 THEN
+    RETURN;
+END_IF
+Sum := 0.0;
+Index := 0;
+WHILE Index < _Count DO
+    Sum := Sum + _Samples[Index];
+    Index := Index + 1;
+END_WHILE
+Average := Sum / UDINT_TO_LREAL(_Count);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Minimum" Id="{dc5cdbd7-d38d-4576-8db6-692a4f747691}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Minimum : LREAL
+]]></Declaration>
+      <Get Name="Get" Id="{9181cf62-7e23-48c0-a4aa-0e5c7137a1f7}">
+        <Declaration><![CDATA[VAR
+    Index : UDINT;
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Minimum := 0.0;
+IF _Count = 0 THEN
+    RETURN;
+END_IF
+Minimum := _Samples[0];
+Index := 1;
+WHILE Index < _Count DO
+    Minimum := MIN(Minimum, _Samples[Index]);
+    Index := Index + 1;
+END_WHILE
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Maximum" Id="{5d09a6ab-657b-41ea-ab59-21260be445b7}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Maximum : LREAL
+]]></Declaration>
+      <Get Name="Get" Id="{3932a04d-b649-4202-984b-47e54518f2f5}">
+        <Declaration><![CDATA[VAR
+    Index : UDINT;
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Maximum := 0.0;
+IF _Count = 0 THEN
+    RETURN;
+END_IF
+Maximum := _Samples[0];
+Index := 1;
+WHILE Index < _Count DO
+    Maximum := MAX(Maximum, _Samples[Index]);
+    Index := Index + 1;
+END_WHILE
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="SystemClock" Id="{eaee4d5b-fad3-4c1e-8014-4ee338f888a0}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK SystemClock IMPLEMENTS I_Clock
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+    SystemClock
+
+    The production I_Clock: time since TwinCAT start, from the TIME() operator.
+*)
+]]></ST>
+    </Implementation>
+    <Folder Name="I_Clock" Id="{f65866e3-6713-4290-9570-04800c9de52f}" />
+    <Property Name="Now" Id="{e554e73e-83fd-4ba8-b524-32e23e2cb616}" FolderPath="I_Clock\">
+      <Declaration><![CDATA[PROPERTY PUBLIC Now : TIME
+]]></Declaration>
+      <Get Name="Get" Id="{c95ca868-48aa-4cdc-aba9-ce84951f08b8}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Now := TIME();
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

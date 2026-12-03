@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <DUT Name="E_ValveState" Id="{40482259-a1fc-4792-8839-626408e076b7}">
+    <Declaration><![CDATA[// The states a ValveController can be in. Zero means "not set".
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE E_ValveState :
+(
+    Undefined := 0,
+    Closed    := 10,
+    Opening   := 20,
+    Open      := 30,
+    Closing   := 40,
+    Faulted   := 900
+) UDINT;
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>
