@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_TK01_StructEqualsStruct" Id="{d5b507c3-bdf7-4302-929c-d6a46b328e29}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TK01 padded struct against an identical one, both initialised' }
+{ attribute 'Category' := 'TestHarnessCore/Trial/TK01 equal' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// TK01: does TestValueCompare give the same verdict as TF1140's AssertEqual?
+// The THC verdict decides which message AssertEqual carries, and the first verdict in
+// a cycle wins [E01], so the result reads directly:
+//   passes                         both found the values equal
+//   fails 'agree, unequal. THC: …'  both found them unequal (TF1140's own text leads)
+//   fails 'DISAGREE: …'             they disagree; the message says which way
+//
+// ST_PureSample has a padding byte after SubIndex. Both sides come from
+// declarations, so their padding is zero and the bytes match.
+FUNCTION_BLOCK TEST_TK01_StructEqualsStruct EXTENDS FB_TestCaseBase
+VAR
+	_Comparison : ST_CompareResult;
+	_Expected   : ST_PureSample := (Index := 16#6000, SubIndex := 1, Value := 99);
+	_Actual     : ST_PureSample := (Index := 16#6000, SubIndex := 1, Value := 99);
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[_Comparison := TestValueCompare(Expected := _Expected, Actual := _Actual);
+IF _Comparison.IsEqual THEN
+	AssertEqual(anyActual := _Actual, anyExpected := _Expected,
+	            sMessage := 'DISAGREE: THC found them equal');
+ELSE
+	AssertEqual(anyActual := _Actual, anyExpected := _Expected,
+	            sMessage := CONCAT('agree, unequal. THC: ', _Comparison.Diagnostic));
+	// Counts only if AssertEqual passed: a failure recorded above already won [E01].
+	Assert(bCondition := FALSE,
+	       sMessage := CONCAT('DISAGREE: TF1140 found them equal. THC: ', _Comparison.Diagnostic));
+END_IF
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{87c57ef9-3481-459a-86c0-d64eff739d29}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

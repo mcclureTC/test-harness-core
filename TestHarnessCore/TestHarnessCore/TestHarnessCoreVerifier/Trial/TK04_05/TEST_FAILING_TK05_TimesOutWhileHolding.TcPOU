@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_FAILING_TK05_TimesOutWhileHolding" Id="{72cce291-3394-4cef-b109-bec4d013cb85}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TK05 times out while holding the valve (fails on purpose)' }
+{ attribute 'Category' := 'TestHarnessCore/Trial/TK04 and TK05' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#1s' }
+// TK04 and TK05: is the rig safe when a test fails or times out while holding an
+// output? The valve is GVL_TrialRig.Valve, run by MAIN every scan.
+//
+// Opens the valve and never finishes, so TF1140's Timeout attribute (1 s) ends it.
+// Does CleanUp run after a timeout, and how long was the valve held?
+FUNCTION_BLOCK TEST_FAILING_TK05_TimesOutWhileHolding EXTENDS FB_TestCaseBase
+VAR CONSTANT
+	StepOpen : UDINT := 0;
+	StepHold : UDINT := 1;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE GetCurrentStep() OF
+	StepOpen:
+		GVL_TrialRig.Valve.Open();
+		IncStep();
+
+	StepHold:
+		;   // hold the valve until TF1140's timeout ends the test
+END_CASE]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{f5c1d63d-84a2-4985-9709-ef986208a527}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[GVL_TrialRig.TimeoutCleanUps     := GVL_TrialRig.TimeoutCleanUps + 1;
+GVL_TrialRig.TimeoutValveWasOpen := GVL_TrialRig.Valve.IsCommandedOpen;
+GVL_TrialRig.TimeoutScansHeld    := GVL_TrialRig.Valve.ScansCommandedOpen;
+GVL_TrialRig.Valve.Close();
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

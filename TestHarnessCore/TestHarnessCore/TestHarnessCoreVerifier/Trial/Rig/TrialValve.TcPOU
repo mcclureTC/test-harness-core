@@ -1,0 +1,95 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TrialValve" Id="{a2c2e7a9-173b-4533-af58-e5b5e1aa6c57}" SpecialFunc="None">
+    <Declaration><![CDATA[// A simulated valve: feedback arrives 3 scans after the command, and flow follows the
+// feedback. Called once per scan from MAIN, before the test controller, so it keeps
+// running whatever the test does, as real I/O would.
+//
+// TK04 and TK05 ask whether the valve is ever left open by a test that fails or times
+// out while holding it. ScansCommandedOpen counts from the last Open.
+FUNCTION_BLOCK TrialValve
+VAR CONSTANT
+	FeedbackDelay : UDINT := 3;      // scans
+	OpenFlow      : LREAL := 12.5;   // l/min
+END_VAR
+VAR
+	_IsCommandedOpen    : BOOL;
+	_IsOpen             : BOOL;
+	_Flow               : LREAL;     // l/min
+	_ScansCommandedOpen : UDINT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF _IsCommandedOpen THEN
+	_ScansCommandedOpen := _ScansCommandedOpen + 1;
+	_IsOpen := _ScansCommandedOpen >= FeedbackDelay;
+ELSE
+	_IsOpen := FALSE;
+END_IF
+
+IF _IsOpen THEN
+	_Flow := OpenFlow;
+ELSE
+	_Flow := 0.0;
+END_IF]]></ST>
+    </Implementation>
+    <Method Name="Open" Id="{01b3f96f-5e3f-420a-aaf3-13c3177584ea}">
+      <Declaration><![CDATA[// Command the valve open. Restarts ScansCommandedOpen.
+METHOD Open]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsCommandedOpen    := TRUE;
+_ScansCommandedOpen := 0;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Close" Id="{40ac77fd-7722-4d14-94b2-5988f950efde}">
+      <Declaration><![CDATA[// Command the valve closed.
+METHOD Close]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsCommandedOpen := FALSE;]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsCommandedOpen" Id="{dbf850c8-490d-47f6-aa30-727af560b812}">
+      <Declaration><![CDATA[// TRUE while the open command stands.
+PROPERTY IsCommandedOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{2d788f69-0d5a-4dfd-8e62-0f6e4b7f09ac}">
+        <Declaration><![CDATA[VAR
+END_VAR]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsCommandedOpen := _IsCommandedOpen;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsOpen" Id="{3b20c47a-785b-4e31-848a-3c38c656f327}">
+      <Declaration><![CDATA[// The feedback: TRUE once the valve has had the open command for FeedbackDelay scans.
+PROPERTY IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{4822c192-aeec-4cd9-8e8a-ea908e543cd3}">
+        <Declaration><![CDATA[VAR
+END_VAR]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsOpen := _IsOpen;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Flow" Id="{00b6ad8b-76a5-4f23-bd84-7d3147a98628}">
+      <Declaration><![CDATA[// Flow through the valve, l/min.
+PROPERTY Flow : LREAL]]></Declaration>
+      <Get Name="Get" Id="{cc15bf6c-5117-4d83-8ebb-e55b85c68165}">
+        <Declaration><![CDATA[VAR
+END_VAR]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Flow := _Flow;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="ScansCommandedOpen" Id="{0574e1de-9074-445c-8425-6c229681f412}">
+      <Declaration><![CDATA[// Scans since the last Open with the command standing.
+PROPERTY ScansCommandedOpen : UDINT]]></Declaration>
+      <Get Name="Get" Id="{7cd0446f-9a62-4b2e-a058-dfdc1a37c0a5}">
+        <Declaration><![CDATA[VAR
+END_VAR]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ScansCommandedOpen := _ScansCommandedOpen;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

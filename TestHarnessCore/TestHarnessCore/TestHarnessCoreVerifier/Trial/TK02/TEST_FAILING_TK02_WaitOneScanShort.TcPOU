@@ -1,0 +1,55 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_FAILING_TK02_WaitOneScanShort" Id="{2351465c-0937-45e0-a52c-566cbdeec3a3}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TK02 TestWait with Cycles 10 times out (fails on purpose)' }
+{ attribute 'Category' := 'TestHarnessCore/Trial/TK02' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// TK02: TestWait inside a real multi-cycle TF1140 test, polled once per scan. The
+// signal rises after exactly 10 unmet polls. Cycles := N expires on the Nth unmet
+// poll, so 11 is the smallest bound that passes and 10 the largest that fails.
+//
+// Fails on purpose with 'Waiting for the signal: timed out after 10 cycles'.
+FUNCTION_BLOCK TEST_FAILING_TK02_WaitOneScanShort EXTENDS FB_TestCaseBase
+VAR CONSTANT
+	StepArrange : UDINT := 0;
+	StepWait    : UDINT := 1;
+	StepCheck   : UDINT := 2;
+	Bound       : UDINT := 10;   // scans
+END_VAR
+VAR
+	_Signal          : TrialSignal;
+	_Wait            : TestWait;
+	_ExpectedElapsed : UDINT := 10;
+	_Elapsed         : UDINT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE GetCurrentStep() OF
+	StepArrange:
+		_Signal.Arm(RiseAfter := 10);
+		_Wait.Reset();
+		IncStep();
+
+	StepWait:
+		IF _Wait.Poll(Condition := _Signal.Sample(), Cycles := Bound, StepLabel := 'Waiting for the signal') THEN
+			IncStep();
+		ELSIF _Wait.HasExpired THEN
+			Assert(bCondition := FALSE, sMessage := _Wait.Message);
+		END_IF
+
+	StepCheck:
+		_Elapsed := _Wait.ElapsedCycles;
+		AssertEqual(anyActual := _Elapsed, anyExpected := _ExpectedElapsed,
+		            sMessage := 'unmet polls counted before the signal rose');
+		Succeed();
+END_CASE]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{59b7f800-928a-4c5d-84dc-6c7d8476b6ae}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

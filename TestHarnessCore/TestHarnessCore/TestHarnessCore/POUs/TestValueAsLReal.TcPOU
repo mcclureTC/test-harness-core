@@ -1,8 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
   <POU Name="TestValueAsLReal" Id="{022dc952-906c-444f-85a9-410ef1ea8c0e}" SpecialFunc="None">
-    <Declaration><![CDATA[// Widens any numeric value to LREAL, so TestValueCompare can compare two numbers
-// of the same type once instead of once per type.
+    <Declaration><![CDATA[// Widens any numeric value to LREAL, so TestValueCompare can compare two integers
+// of the same type once instead of once per type. Floats are compared by their
+// bits instead; this is used on them only for the near-miss hint, and only once
+// TestValueNonFiniteName has said both are finite.
 //
 // IsNumeric is FALSE for strings, structs, arrays and anything else with no
 // numeric value; Value is then 0.0 and must not be read.

@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_TK01_IntEqualsInt" Id="{b8456a09-395c-4603-a3d7-3dfd657ab698}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TK01 INT 5 against INT 5' }
+{ attribute 'Category' := 'TestHarnessCore/Trial/TK01 equal' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// TK01: does TestValueCompare give the same verdict as TF1140's AssertEqual?
+// The THC verdict decides which message AssertEqual carries, and the first verdict in
+// a cycle wins [E01], so the result reads directly:
+//   passes                         both found the values equal
+//   fails 'agree, unequal. THC: …'  both found them unequal (TF1140's own text leads)
+//   fails 'DISAGREE: …'             they disagree; the message says which way
+//
+// Same type, same value.
+FUNCTION_BLOCK TEST_TK01_IntEqualsInt EXTENDS FB_TestCaseBase
+VAR
+	_Comparison : ST_CompareResult;
+	_Expected   : INT := 5;
+	_Actual     : INT := 5;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[_Comparison := TestValueCompare(Expected := _Expected, Actual := _Actual);
+IF _Comparison.IsEqual THEN
+	AssertEqual(anyActual := _Actual, anyExpected := _Expected,
+	            sMessage := 'DISAGREE: THC found them equal');
+ELSE
+	AssertEqual(anyActual := _Actual, anyExpected := _Expected,
+	            sMessage := CONCAT('agree, unequal. THC: ', _Comparison.Diagnostic));
+	// Counts only if AssertEqual passed: a failure recorded above already won [E01].
+	Assert(bCondition := FALSE,
+	       sMessage := CONCAT('DISAGREE: TF1140 found them equal. THC: ', _Comparison.Diagnostic));
+END_IF
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{bfdcb8fd-6fd2-46e6-9056-3a7e039a1777}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

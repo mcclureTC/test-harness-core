@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_FAILING_TK04_FailsWhileHolding" Id="{5c19fd87-b9ce-41af-9dbd-527ff601eda6}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TK04 fails while holding the valve (fails on purpose)' }
+{ attribute 'Category' := 'TestHarnessCore/Trial/TK04 and TK05' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// TK04 and TK05: is the rig safe when a test fails or times out while holding an
+// output? The valve is GVL_TrialRig.Valve, run by MAIN every scan.
+//
+// The wrong pattern, on purpose: it asserts with the valve still open. TF1140 stops
+// calling the body, so only CleanUp can close the valve. CleanUp records what it
+// found in GVL_TrialRig, including how many scans the valve stayed open after the
+// failure.
+FUNCTION_BLOCK TEST_FAILING_TK04_FailsWhileHolding EXTENDS FB_TestCaseBase
+VAR CONSTANT
+	StepOpen  : UDINT := 0;
+	StepFail  : UDINT := 1;
+	OpenBound : UDINT := 20;   // scans
+END_VAR
+VAR
+	_OpenWait : TestWait;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE GetCurrentStep() OF
+	StepOpen:
+		_OpenWait.Reset();
+		GVL_TrialRig.Valve.Open();
+		IncStep();
+
+	StepFail:
+		IF _OpenWait.Poll(Condition := GVL_TrialRig.Valve.IsOpen, Cycles := OpenBound,
+		                  StepLabel := 'Waiting for the valve to open') THEN
+			GVL_TrialRig.HoldingFailureScansAtVerdict := GVL_TrialRig.Valve.ScansCommandedOpen;
+			Assert(bCondition := FALSE,
+			       sMessage := 'FAILING: deliberate failure with the valve held open; CleanUp must close it');
+		ELSIF _OpenWait.HasExpired THEN
+			Assert(bCondition := FALSE, sMessage := _OpenWait.Message);
+		END_IF
+END_CASE]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{1e9dccf2-47b4-44df-b1ac-5835169d1d97}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[GVL_TrialRig.HoldingFailureCleanUps          := GVL_TrialRig.HoldingFailureCleanUps + 1;
+GVL_TrialRig.HoldingFailureValveWasOpen      := GVL_TrialRig.Valve.IsCommandedOpen;
+GVL_TrialRig.HoldingFailureScansAfterVerdict := GVL_TrialRig.Valve.ScansCommandedOpen - GVL_TrialRig.HoldingFailureScansAtVerdict;
+GVL_TrialRig.Valve.Close();
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

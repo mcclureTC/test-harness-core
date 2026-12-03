@@ -59,7 +59,8 @@ The rules are TF1140's, so moving a check between `TestValueCompare` and TF1140'
 |---|---|---|
 | Different type classes | Never equal: `INT#5` against `DINT#5` fails [A10] | `TypeMismatch`, both types named |
 | Strings | By content; declared capacity ignored [A11]; WSTRING compared as WSTRING | `ValueMismatch` |
-| Numbers | By value, exactly; no hidden epsilon | `ValueMismatch` |
+| Floats (REAL, LREAL) | Bit for bit, as TF1140 does: exact, except that 0.0 and -0.0 differ and a NaN equals an identical NaN; no hidden epsilon, and never a floating-point comparison, so a NaN cannot stop the PLC | `ValueMismatch` |
+| Integers | By value | `ValueMismatch` |
 | Structs, arrays, enums, times | Size, then bytes; the message names the first differing byte | `TypeMismatch` for a size difference, else `ValueMismatch` |
 
 Where it beats `AssertEqual` is the message. TF1140 prints a struct as nothing and

@@ -17,6 +17,9 @@ It references no TF1140 type.
   the removed `AssertNear` and `AssertWithin`.
 - **Two floats that render the same** (for example 0.1 + 0.2 and 0.3) now show their
   bytes in `Expected`, `Actual` and the message, so the difference is visible.
+- **Floats compare bit for bit**, as TF1140's `AssertEqual` does (found in the stage-3
+  trial, TK01). 0.0 and -0.0 are now unequal, and a NaN equals an identical NaN.
+  Before this, comparing a NaN raised an FPU exception that stopped the PLC.
 
 ### Added
 
@@ -26,6 +29,8 @@ It references no TF1140 type.
   the condition holds; `HasExpired` and `Message` (`Homing: timed out after 500 cycles`)
   once the scans run out.
 - `TestErroredMessage` and `TestSkippedMessage`: `ERRORED: ` and `SKIPPED: ` prefixes.
+- `TestValueNonFiniteName`: `NaN`, `Inf` or `-Inf` for a float that is not finite, from
+  its bits, so the value can be named without a floating-point operation.
 - `TestTypeName` and `TestValueBytes`, used by the messages above.
 
 ### Changed

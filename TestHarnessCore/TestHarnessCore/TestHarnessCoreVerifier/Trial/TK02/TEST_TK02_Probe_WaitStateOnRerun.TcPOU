@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_TK02_Probe_WaitStateOnRerun" Id="{607117ba-fe1d-4788-958a-0335df491514}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TK02 probe: does TestWait start clean on a rerun?' }
+{ attribute 'Category' := 'TestHarnessCore/Trial/TK02' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// TK02: TestWait inside a real multi-cycle TF1140 test, polled once per scan. The
+// signal rises after exactly 10 unmet polls. Cycles := N expires on the Nth unmet
+// poll, so 11 is the smallest bound that passes and 10 the largest that fails.
+//
+// The wait is left expired at the end of every run. On the first run after
+// activation it starts clean. Run the tests again in Fast Mode without
+// reactivating: if instance state survives between runs [S01], this test fails with
+// 'state survived from the last run', which is why every wait needs Reset first.
+FUNCTION_BLOCK TEST_TK02_Probe_WaitStateOnRerun EXTENDS FB_TestCaseBase
+VAR
+	_Wait         : TestWait;
+	_WasClean     : BOOL;
+	_Unused       : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Read the state BEFORE resetting it: this is the question.
+_WasClean := (NOT _Wait.HasExpired) AND (_Wait.ElapsedCycles = 0);
+
+// Leave the wait expired, for the next run to find.
+_Wait.Reset();
+_Unused := _Wait.Poll(Condition := FALSE, Cycles := 1, StepLabel := 'Left expired');
+
+AssertTrue(bCondition := _WasClean,
+           sMessage := 'state survived from the last run: Reset every TestWait before its wait');
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{6bb3f71b-67a0-4c59-bf96-34c385b69c37}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TrialPaddedValue" Id="{0da6e441-b374-450f-b10d-018589190542}" SpecialFunc="None">
+    <Declaration><![CDATA[// Returns an ST_TrialPadded whose padding bytes are 16#A5, every time.
+//
+// A real function's return value has whatever the stack held in its padding, and
+// assigning the struct copies that padding. This makes the effect deterministic, so
+// a TK01 result does not depend on what ran before.
+FUNCTION TrialPaddedValue : ST_TrialPadded
+VAR_INPUT
+	Value : LREAL;
+END_VAR
+VAR
+	Result : ST_TrialPadded;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[MEMSET(destAddr := ADR(Result), fillByte := 16#A5, n := SIZEOF(Result));
+Result.Value     := Value;
+Result.IsValid   := TRUE;
+Result.IsClamped := TRUE;
+TrialPaddedValue := Result;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

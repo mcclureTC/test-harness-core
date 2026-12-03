@@ -9,7 +9,7 @@
     <WriteProductVersion>true</WriteProductVersion>
     <GenerateTpy>false</GenerateTpy>
     <Name>TestHarnessCoreVerifier</Name>
-    <ProgramVersion>3.1.4026.24</ProgramVersion>
+    <ProgramVersion>3.1.4026.28</ProgramVersion>
     <Application>{63af6321-0b64-4aea-b125-ffcbeb8e5617}</Application>
     <TypeSystem>{6e8d6aa6-5f40-40a2-9d51-6f03beb37476}</TypeSystem>
     <Implicit_Task_Info>{9f7e747d-0853-4e66-9255-784759230e9f}</Implicit_Task_Info>
@@ -31,6 +31,9 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="Tests\Compare\TEST_BufferCompareFindsTheFirstDifference.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Tests\Compare\TEST_CompareFloatsBitForBit.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="Tests\Compare\TEST_CompareFloatsExactly.TcPOU">
@@ -63,6 +66,126 @@
     <Compile Include="Tests\Wait\TEST_WaitExpiresOnTheRightCycle.TcPOU">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="Trial\Rig\E_TrialShade.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\Rig\GVL_TrialRig.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\Rig\ST_TrialPadded.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\Rig\TrialPaddedValue.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\Rig\TrialSignal.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\Rig\TrialValve.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_ArrayElementDiffers.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_ArrayFirstByteDiffers.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_ArrayLengthDiffers.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_EnumMemberDiffers.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_IntAgainstDint.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_LrealSumOfTenths.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_RealAgainstLreal.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_StringAgainstWstring.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_StringCaseDiffers.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_StructFieldDiffers.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_TimeDiffers.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_ArrayEqualsArray.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_BoolEqualsBool.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_EnumEqualsEnum.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_IntEqualsInt.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_LrealEqualsLreal.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_Probe_ByteAgainstUsint.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_Probe_EnumAgainstItsBaseType.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_Probe_EnumsOfDifferentTypes.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_Probe_NanAgainstNan.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_Probe_PaddedStructFromFunction.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_Probe_PositiveAgainstNegativeZero.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_Probe_StringGarbageAfterTerminator.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_StringCapacityIgnored.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_StructEqualsStruct.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_TimeEqualsTime.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK01\TEST_TK01_WstringEqualsWstring.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK02\TEST_FAILING_TK02_WaitOneScanShort.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK02\TEST_TK02_Probe_WaitStateOnRerun.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK02\TEST_TK02_WaitMetOnTheLastAllowedScan.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK04_05\TEST_FAILING_TK04_FailsWhileHolding.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK04_05\TEST_FAILING_TK05_TimesOutWhileHolding.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK04_05\TEST_TK04_ObserveReleaseAssert.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Trial\TK04_05\TEST_TK05_RigIsSafeAfterwards.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="DUTs" />
@@ -72,6 +195,11 @@
     <Folder Include="Tests\Messages" />
     <Folder Include="Tests\Render" />
     <Folder Include="Tests\Wait" />
+    <Folder Include="Trial" />
+    <Folder Include="Trial\Rig" />
+    <Folder Include="Trial\TK01" />
+    <Folder Include="Trial\TK02" />
+    <Folder Include="Trial\TK04_05" />
   </ItemGroup>
   <ItemGroup>
     <PlaceholderReference Include="Tc3_PlcTestFramework">
@@ -103,7 +231,7 @@
   </ItemGroup>
   <ItemGroup>
     <PlaceholderResolution Include="TestHarnessCore">
-      <Resolution>[TestHarnessCore], * (None)</Resolution>
+      <Resolution>TestHarnessCore, * (None)</Resolution>
     </PlaceholderResolution>
   </ItemGroup>
   <ProjectExtensions>

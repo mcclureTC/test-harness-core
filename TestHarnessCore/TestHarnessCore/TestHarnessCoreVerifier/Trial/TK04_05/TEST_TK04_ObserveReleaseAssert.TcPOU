@@ -1,0 +1,64 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_TK04_ObserveReleaseAssert" Id="{d7ba870f-02a6-4c5e-b984-023be42fbafe}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TK04 observe, release, then assert' }
+{ attribute 'Category' := 'TestHarnessCore/Trial/TK04 and TK05' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// TK04 and TK05: is the rig safe when a test fails or times out while holding an
+// output? The valve is GVL_TrialRig.Valve, run by MAIN every scan.
+//
+// The pattern for any test that holds something: observe into locals, release, and
+// only then assert. TF1140 never calls the body again after a verdict [E04, E05], so
+// an assertion made while holding leaves the release to CleanUp.
+FUNCTION_BLOCK TEST_TK04_ObserveReleaseAssert EXTENDS FB_TestCaseBase
+VAR CONSTANT
+	StepOpen    : UDINT := 0;
+	StepObserve : UDINT := 1;
+	StepAssert  : UDINT := 2;
+	OpenBound   : UDINT := 20;   // scans
+END_VAR
+VAR
+	_OpenWait       : TestWait;
+	_ObservedFlow   : LREAL;         // l/min
+	_FailureMessage : T_MaxString;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE GetCurrentStep() OF
+	StepOpen:
+		_OpenWait.Reset();
+		_FailureMessage := '';
+		_ObservedFlow   := 0.0;
+		GVL_TrialRig.Valve.Open();
+		IncStep();
+
+	StepObserve:
+		IF _OpenWait.Poll(Condition := GVL_TrialRig.Valve.IsOpen, Cycles := OpenBound,
+		                  StepLabel := 'Waiting for the valve to open') THEN
+			_ObservedFlow := GVL_TrialRig.Valve.Flow;   // observe
+			GVL_TrialRig.Valve.Close();                // release
+			IncStep();
+		ELSIF _OpenWait.HasExpired THEN
+			_FailureMessage := _OpenWait.Message;      // keep the reason
+			GVL_TrialRig.Valve.Close();                // release
+			IncStep();
+		END_IF
+
+	StepAssert:
+		// Nothing is held from here on.
+		Assert(bCondition := _FailureMessage = '', sMessage := _FailureMessage);
+		AssertIsGreaterThan(fActual := _ObservedFlow, fBorder := 0.0, sMessage := 'flow while the valve was open');
+		AssertFalse(bCondition := GVL_TrialRig.Valve.IsCommandedOpen, sMessage := 'released before asserting');
+		Succeed();
+END_CASE]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{33b20707-f7af-4590-838f-1378af3143de}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// The body released the valve; this is the backstop if it was cut short.
+GVL_TrialRig.Valve.Close();
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

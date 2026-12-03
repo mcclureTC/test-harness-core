@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_TK01_Probe_PositiveAgainstNegativeZero" Id="{dd35311c-297e-49f3-ae3e-46f02346f6d1}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TK01 probe: LREAL 0.0 against -0.0' }
+{ attribute 'Category' := 'TestHarnessCore/Trial/TK01 probes' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// TK01: does TestValueCompare give the same verdict as TF1140's AssertEqual?
+// The THC verdict decides which message AssertEqual carries, and the first verdict in
+// a cycle wins [E01], so the result reads directly:
+//   passes                         both found the values equal
+//   fails 'agree, unequal. THC: …'  both found them unequal (TF1140's own text leads)
+//   fails 'DISAGREE: …'             they disagree; the message says which way
+//
+// Numerically equal, different bytes. THC compares numbers by value, so it finds
+// them equal; a byte comparison would not.
+FUNCTION_BLOCK TEST_TK01_Probe_PositiveAgainstNegativeZero EXTENDS FB_TestCaseBase
+VAR
+	_Comparison : ST_CompareResult;
+	_Expected   : LREAL := 0.0;
+	_Actual     : LREAL;
+	_NegativeZeroBits : LWORD := 16#8000000000000000;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[MEMCPY(destAddr := ADR(_Actual), srcAddr := ADR(_NegativeZeroBits), n := SIZEOF(_Actual));
+
+_Comparison := TestValueCompare(Expected := _Expected, Actual := _Actual);
+IF _Comparison.IsEqual THEN
+	AssertEqual(anyActual := _Actual, anyExpected := _Expected,
+	            sMessage := 'DISAGREE: THC found them equal');
+ELSE
+	AssertEqual(anyActual := _Actual, anyExpected := _Expected,
+	            sMessage := CONCAT('agree, unequal. THC: ', _Comparison.Diagnostic));
+	// Counts only if AssertEqual passed: a failure recorded above already won [E01].
+	Assert(bCondition := FALSE,
+	       sMessage := CONCAT('DISAGREE: TF1140 found them equal. THC: ', _Comparison.Diagnostic));
+END_IF
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{1f1330cd-44c2-40af-8a1b-45cb37e114b7}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

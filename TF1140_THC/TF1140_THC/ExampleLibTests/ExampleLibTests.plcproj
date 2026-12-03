@@ -16,6 +16,7 @@
     <Implicit_KindOfTask>{9eca03cd-1417-4e72-9c94-8d52189e5943}</Implicit_KindOfTask>
     <Implicit_Jitter_Distribution>{cf9f02ed-37c3-457c-bcbd-cd1166b07b10}</Implicit_Jitter_Distribution>
     <LibraryReferences>{df78be74-9755-4f97-8ad6-11753b0bdfa0}</LibraryReferences>
+    <CompilerDefines>INCLUDE_TRIAL_TK01</CompilerDefines>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="FailingTests\TEST_FAILING_ByteBuffer_Leak.TcPOU">

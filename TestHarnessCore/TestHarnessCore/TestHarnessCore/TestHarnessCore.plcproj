@@ -9,7 +9,7 @@
     <WriteProductVersion>true</WriteProductVersion>
     <GenerateTpy>false</GenerateTpy>
     <Name>TestHarnessCore</Name>
-    <ProgramVersion>3.1.4026.24</ProgramVersion>
+    <ProgramVersion>3.1.4026.28</ProgramVersion>
     <Application>{9714214b-3e2d-47c9-8da3-7c2fd6c0f2e1}</Application>
     <TypeSystem>{ace04962-4e19-43a6-99b3-7e4a624a7c3d}</TypeSystem>
     <Implicit_Task_Info>{2d9effeb-5f28-4d17-98cc-c3453016a6b2}</Implicit_Task_Info>
@@ -21,7 +21,7 @@
     <Company>None</Company>
     <Released>false</Released>
     <Title>TestHarnessCore</Title>
-    <ProjectVersion>0.1.0</ProjectVersion>
+    <ProjectVersion>0.1.1</ProjectVersion>
     <VirtualLibrary>true</VirtualLibrary>
   </PropertyGroup>
   <ItemGroup>
@@ -65,6 +65,9 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\TestValueIsText.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\TestValueNonFiniteName.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\TestValueString.TcPOU">

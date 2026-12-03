@@ -3,12 +3,20 @@
   <POU Name="MAIN" Id="{6ad23a12-ff60-4084-95d3-efc5edf615eb}" SpecialFunc="None">
     <Declaration><![CDATA[// The Verifier's entry point. Declaring an instance is what registers a TF1140 test:
 // FB_TestCaseBase adds each instance to the test controller, which calls the bodies
-// when the TcTestClient asks. 11 tests; keep this count in step with the README.
+// when the TcTestClient asks. 12 tests; keep this count in step with the README.
+//
+// The stage-3 trial is split across two compiler defines, so each run stays small
+// and TK01 runs on its own. Use one define at a time (see Trial/README.md):
+//   INCLUDE_TRIAL_TK01  the 27 TK01 tests alone, without the Verifier's 12
+//   INCLUDE_TRIAL       the Verifier's 12, plus TK02, TK04 and TK05 (7) and the rig
+// Tests named TEST_FAILING_ fail on purpose.
 PROGRAM MAIN
 VAR
+{IF NOT defined (INCLUDE_TRIAL_TK01)}
 	// Compare
 	CompareTypesMustMatch                : TEST_CompareTypesMustMatch;
 	CompareFloatsExactly                 : TEST_CompareFloatsExactly;
+	CompareFloatsBitForBit               : TEST_CompareFloatsBitForBit;
 	CompareTextByContent                 : TEST_CompareTextByContent;
 	CompareOtherTypesByBytes             : TEST_CompareOtherTypesByBytes;
 	BufferCompareFindsTheFirstDifference : TEST_BufferCompareFindsTheFirstDifference;
@@ -24,9 +32,63 @@ VAR
 
 	// Messages
 	MessagePrefixes                      : TEST_MessagePrefixes;
+{END_IF}
+
+{IF defined (INCLUDE_TRIAL_TK01)}
+	// TK01: both should find these equal
+	TK01IntEqualsInt                      : TEST_TK01_IntEqualsInt;
+	TK01StringCapacityIgnored             : TEST_TK01_StringCapacityIgnored;
+	TK01LrealEqualsLreal                  : TEST_TK01_LrealEqualsLreal;
+	TK01BoolEqualsBool                    : TEST_TK01_BoolEqualsBool;
+	TK01TimeEqualsTime                    : TEST_TK01_TimeEqualsTime;
+	TK01WstringEqualsWstring              : TEST_TK01_WstringEqualsWstring;
+	TK01ArrayEqualsArray                  : TEST_TK01_ArrayEqualsArray;
+	TK01EnumEqualsEnum                    : TEST_TK01_EnumEqualsEnum;
+	TK01StructEqualsStruct                : TEST_TK01_StructEqualsStruct;
+
+	// TK01: both should find these unequal (fail on purpose)
+	FailingTK01IntAgainstDint             : TEST_FAILING_TK01_IntAgainstDint;
+	FailingTK01StringCaseDiffers          : TEST_FAILING_TK01_StringCaseDiffers;
+	FailingTK01LrealSumOfTenths           : TEST_FAILING_TK01_LrealSumOfTenths;
+	FailingTK01RealAgainstLreal           : TEST_FAILING_TK01_RealAgainstLreal;
+	FailingTK01ArrayElementDiffers        : TEST_FAILING_TK01_ArrayElementDiffers;
+	FailingTK01ArrayFirstByteDiffers      : TEST_FAILING_TK01_ArrayFirstByteDiffers;
+	FailingTK01ArrayLengthDiffers         : TEST_FAILING_TK01_ArrayLengthDiffers;
+	FailingTK01EnumMemberDiffers          : TEST_FAILING_TK01_EnumMemberDiffers;
+	FailingTK01TimeDiffers                : TEST_FAILING_TK01_TimeDiffers;
+	FailingTK01StringAgainstWstring       : TEST_FAILING_TK01_StringAgainstWstring;
+	FailingTK01StructFieldDiffers         : TEST_FAILING_TK01_StructFieldDiffers;
+
+	// TK01 probes: the TF1140 verdict is the finding
+	TK01ProbePaddedStructFromFunction     : TEST_TK01_Probe_PaddedStructFromFunction;
+	TK01ProbeEnumAgainstItsBaseType       : TEST_TK01_Probe_EnumAgainstItsBaseType;
+	TK01ProbeEnumsOfDifferentTypes        : TEST_TK01_Probe_EnumsOfDifferentTypes;
+	TK01ProbeByteAgainstUsint             : TEST_TK01_Probe_ByteAgainstUsint;
+	TK01ProbePositiveAgainstNegativeZero  : TEST_TK01_Probe_PositiveAgainstNegativeZero;
+	TK01ProbeNanAgainstNan                : TEST_TK01_Probe_NanAgainstNan;
+	TK01ProbeStringGarbageAfterTerminator : TEST_TK01_Probe_StringGarbageAfterTerminator;
+{END_IF}
+
+{IF defined (INCLUDE_TRIAL)}
+	// TK02: TestWait polled once per scan
+	TK02WaitMetOnTheLastAllowedScan       : TEST_TK02_WaitMetOnTheLastAllowedScan;
+	FailingTK02WaitOneScanShort           : TEST_FAILING_TK02_WaitOneScanShort;
+	TK02ProbeWaitStateOnRerun             : TEST_TK02_Probe_WaitStateOnRerun;
+
+	// TK04 and TK05: holding an output
+	TK04ObserveReleaseAssert              : TEST_TK04_ObserveReleaseAssert;
+	FailingTK04FailsWhileHolding          : TEST_FAILING_TK04_FailsWhileHolding;
+	FailingTK05TimesOutWhileHolding       : TEST_FAILING_TK05_TimesOutWhileHolding;
+	TK05RigIsSafeAfterwards               : TEST_TK05_RigIsSafeAfterwards;
+{END_IF}
 END_VAR]]></Declaration>
     <Implementation>
-      <ST><![CDATA[// The test controller talks to the TcTestClient and runs the queued tests. Call it every cycle.
+      <ST><![CDATA[{IF defined (INCLUDE_TRIAL)}
+// The simulated rig runs every scan, before the tests, as real I/O would.
+GVL_TrialRig.Valve();
+{END_IF}
+
+// The test controller talks to the TcTestClient and runs the queued tests. Call it every cycle.
 Tc3_PlcTestFramework.F_CallTestController();]]></ST>
     </Implementation>
   </POU>

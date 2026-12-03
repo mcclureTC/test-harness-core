@@ -20,10 +20,14 @@
 //             STRING(80) holding 'homed' are equal [A11]. WSTRING is converted,
 //             never read as bytes into a STRING, which ends at the first character.
 //
-//   numerics  compared by value. REAL and LREAL compare EXACTLY - no hidden epsilon.
-//             For a tolerance use TF1140's AssertAbsEqual or AssertRelEqual. When two
-//             floats differ by less than their rendered text shows, the message adds
-//             their bytes so the difference is visible.
+//   floats    REAL and LREAL compare bit for bit, as TF1140 does: no hidden epsilon.
+//             That is exact equality, except that 0.0 and -0.0 differ and a NaN
+//             equals an identical NaN [TK01]. No floating-point comparison is made,
+//             so a NaN cannot raise the FPU exception that stops the PLC. For a
+//             tolerance use TF1140's AssertAbsEqual or AssertRelEqual. When two
+//             floats render alike, the message adds their bytes.
+//
+//   integers  compared by value.
 //
 //   the rest  structs, arrays, enums, times: size, then bytes. Caution: a struct with
 //             padding compares its padding bytes too, and assigning a struct copies
@@ -99,7 +103,45 @@ IF TestValueIsText(Value := Expected) THEN
 	RETURN;
 END_IF
 
-// ---- numerics: value, exactly -----------------------------------------------
+// ---- floats: bit for bit, as TF1140 compares them ----------------------------
+IF TestValueIsFloat(Value := Expected) THEN
+	ExpectedByte := Expected.pValue;
+	ActualByte   := Actual.pValue;
+	TestValueCompare.IsEqual := TRUE;
+	FOR Index := 0 TO TO_DINT(Expected.diSize) - 1 DO
+		IF ExpectedByte[Index] <> ActualByte[Index] THEN
+			TestValueCompare.IsEqual := FALSE;
+			EXIT;
+		END_IF
+	END_FOR
+	IF TestValueCompare.IsEqual THEN
+		TestValueCompare.Kind := E_FailureKind.None;
+		RETURN;
+	END_IF
+
+	TestValueCompare.Expected := TestValueString(Value := Expected);
+	TestValueCompare.Actual   := TestValueString(Value := Actual);
+	IF TestValueCompare.Expected = TestValueCompare.Actual THEN
+		// Rendered alike (0.1 + 0.2 against 0.3, or 0.0 against -0.0): show the bytes.
+		TestValueCompare.Expected := CONCAT(CONCAT(TestValueCompare.Expected, ' '), TestValueBytes(Value := Expected));
+		TestValueCompare.Actual   := CONCAT(CONCAT(TestValueCompare.Actual, ' '), TestValueBytes(Value := Actual));
+	END_IF
+	TestValueCompare.Diagnostic := CONCAT(CONCAT(CONCAT('expected ', TestValueBrief(Value := TestValueCompare.Expected)), ', actual '), TestValueBrief(Value := TestValueCompare.Actual));
+
+	// A near miss is almost always someone expecting a tolerance from exact equality.
+	// Only between two finite values: a comparison with NaN stops the PLC.
+	IF (TestValueNonFiniteName(Value := Expected) = '') AND (TestValueNonFiniteName(Value := Actual) = '') THEN
+		ExpectedNumber := TestValueAsLReal(Value := Expected);
+		ActualNumber   := TestValueAsLReal(Value := Actual);
+		Spread := ABS(ExpectedNumber.Value - ActualNumber.Value);
+		IF Spread <= (HintThreshold * MAX(1.0, ABS(ExpectedNumber.Value))) THEN
+			TestValueCompare.Diagnostic := CONCAT(TestValueCompare.Diagnostic, ' (use AssertAbsEqual or AssertRelEqual for floats)');
+		END_IF
+	END_IF
+	RETURN;
+END_IF
+
+// ---- integers: value -----------------------------------------------------------
 ExpectedNumber := TestValueAsLReal(Value := Expected);
 ActualNumber   := TestValueAsLReal(Value := Actual);
 IF ExpectedNumber.IsNumeric THEN
@@ -109,23 +151,9 @@ IF ExpectedNumber.IsNumeric THEN
 		RETURN;
 	END_IF
 
-	TestValueCompare.Expected := TestValueString(Value := Expected);
-	TestValueCompare.Actual   := TestValueString(Value := Actual);
-	IF TestValueIsFloat(Value := Expected) AND (TestValueCompare.Expected = TestValueCompare.Actual) THEN
-		// Rounded for display to the same text: show the bytes, which differ.
-		TestValueCompare.Expected := CONCAT(CONCAT(TestValueCompare.Expected, ' '), TestValueBytes(Value := Expected));
-		TestValueCompare.Actual   := CONCAT(CONCAT(TestValueCompare.Actual, ' '), TestValueBytes(Value := Actual));
-	END_IF
+	TestValueCompare.Expected   := TestValueString(Value := Expected);
+	TestValueCompare.Actual     := TestValueString(Value := Actual);
 	TestValueCompare.Diagnostic := CONCAT(CONCAT(CONCAT('expected ', TestValueBrief(Value := TestValueCompare.Expected)), ', actual '), TestValueBrief(Value := TestValueCompare.Actual));
-
-	// A near miss on a float is almost always someone expecting a tolerance from
-	// exact equality. Say so where they are already looking.
-	IF TestValueIsFloat(Value := Expected) THEN
-		Spread := ABS(ExpectedNumber.Value - ActualNumber.Value);
-		IF Spread <= (HintThreshold * MAX(1.0, ABS(ExpectedNumber.Value))) THEN
-			TestValueCompare.Diagnostic := CONCAT(TestValueCompare.Diagnostic, ' (use AssertAbsEqual or AssertRelEqual for floats)');
-		END_IF
-	END_IF
 	RETURN;
 END_IF
 

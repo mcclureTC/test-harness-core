@@ -6,7 +6,8 @@
 // Returns T_MaxString, so a long value reaches the caller intact and is shortened
 // once, where the width is known (TestValueBrief).
 //
-// Elementary types render as their value; strings are quoted. Anything else -
+// Elementary types render as their value; strings are quoted. A float that is not
+// finite renders as NaN, Inf or -Inf, and never reaches LREAL_TO_FMTSTR. Anything else -
 // enums, structs, arrays, pointers - renders as hex bytes through TestValueBytes.
 // Not friendly, but true: TF1140 prints a struct as nothing at all [A12, A13].
 FUNCTION TestValueString : T_MaxString
@@ -23,6 +24,7 @@ VAR
 	Real64   : LREAL;
 	Narrow   : T_MaxString;
 	Wide     : WSTRING(255);
+	Special  : STRING(4);
 END_VAR]]></Declaration>
     <Implementation>
       <ST><![CDATA[TestValueString := '';
@@ -47,11 +49,21 @@ CASE Value.TypeClass OF
 		MEMCPY(destAddr := ADR(Signed64), srcAddr := Value.pValue, n := TO_UDINT(Value.diSize));
 		TestValueString := LREAL_TO_FMTSTR(in := TO_LREAL(Signed64), iPrecision := 0, bRound := FALSE);
 	__SYSTEM.TYPE_CLASS.TYPE_REAL:
-		MEMCPY(destAddr := ADR(Real32), srcAddr := Value.pValue, n := TO_UDINT(Value.diSize));
-		TestValueString := LREAL_TO_FMTSTR(in := TO_LREAL(Real32), iPrecision := 6, bRound := TRUE);
+		Special := TestValueNonFiniteName(Value := Value);
+		IF Special <> '' THEN
+			TestValueString := Special;
+		ELSE
+			MEMCPY(destAddr := ADR(Real32), srcAddr := Value.pValue, n := TO_UDINT(Value.diSize));
+			TestValueString := LREAL_TO_FMTSTR(in := TO_LREAL(Real32), iPrecision := 6, bRound := TRUE);
+		END_IF
 	__SYSTEM.TYPE_CLASS.TYPE_LREAL:
-		MEMCPY(destAddr := ADR(Real64), srcAddr := Value.pValue, n := TO_UDINT(Value.diSize));
-		TestValueString := LREAL_TO_FMTSTR(in := Real64, iPrecision := 6, bRound := TRUE);
+		Special := TestValueNonFiniteName(Value := Value);
+		IF Special <> '' THEN
+			TestValueString := Special;
+		ELSE
+			MEMCPY(destAddr := ADR(Real64), srcAddr := Value.pValue, n := TO_UDINT(Value.diSize));
+			TestValueString := LREAL_TO_FMTSTR(in := Real64, iPrecision := 6, bRound := TRUE);
+		END_IF
 	__SYSTEM.TYPE_CLASS.TYPE_STRING:
 		MEMCPY(destAddr := ADR(Narrow), srcAddr := Value.pValue, n := MIN(SIZEOF(Narrow), TO_UDINT(Value.diSize)));
 		TestValueString := CONCAT(CONCAT('$'', Narrow), '$'');

@@ -92,9 +92,9 @@ patterns: observe, release, then assert; setup as steps; errored versus failed.
 
 ## The Verifier
 
-`TestHarnessCoreVerifier` is the library's own test project: 11 TF1140 tests of the
+`TestHarnessCoreVerifier` is the library's own test project: 12 TF1140 tests of the
 comparison rules, rendering, `TestWait` and the message prefixes. Build it, activate
-it, and run it from the TcTestClient; all 11 should pass.
+it, and run it from the TcTestClient; all 12 should pass.
 
 ---
 
