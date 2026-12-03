@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_CompareFloatsExactly" Id="{7ef9e88f-630b-4239-8103-fc9a5a954177}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TestValueCompare compares floats exactly and shows a hidden difference' }
+{ attribute 'Category' := 'TestHarnessCore/Compare' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// Floats compare EXACTLY: a hidden epsilon makes a test passing at 1E-7 look like
+// one passing exactly. TF1140 prints 0.1 + 0.2 and 0.3 as the same text [A14]; when
+// the rendered texts match, TestValueCompare adds the bytes, which differ.
+FUNCTION_BLOCK TEST_CompareFloatsExactly EXTENDS FB_TestCaseBase
+VAR
+	_Comparison    : ST_CompareResult;
+	_OnePointFive  : LREAL := 1.5;
+	_OnePointFive2 : LREAL := 1.5;
+	_SumOfTenths   : LREAL;
+	_ThreeTenths   : LREAL := 0.3;
+	_NearMissA     : LREAL := 1.0;
+	_NearMissB     : LREAL := 1.0000001;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[_Comparison := TestValueCompare(Expected := _OnePointFive, Actual := _OnePointFive2);
+AssertTrue(bCondition := _Comparison.IsEqual, sMessage := 'identical LREALs are equal');
+
+// The canonical binary floating-point surprise.
+_SumOfTenths := 0.1 + 0.2;
+_Comparison  := TestValueCompare(Expected := _ThreeTenths, Actual := _SumOfTenths);
+AssertFalse(bCondition := _Comparison.IsEqual, sMessage := '0.1 + 0.2 does not exactly equal 0.3');
+AssertTrue(bCondition := FIND(_Comparison.Diagnostic, '16#') > 0,
+           sMessage := 'the message shows the bytes when the rendered texts match');
+AssertTrue(bCondition := _Comparison.Expected <> _Comparison.Actual,
+           sMessage := 'so expected and actual read differently');
+
+// A near miss names TF1140's tolerance assertions.
+_Comparison := TestValueCompare(Expected := _NearMissA, Actual := _NearMissB);
+AssertFalse(bCondition := _Comparison.IsEqual, sMessage := 'a near miss is still a miss');
+AssertTrue(bCondition := FIND(_Comparison.Diagnostic, 'AssertAbsEqual') > 0,
+           sMessage := 'and the message names the tolerance assertions');
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{16c97002-e270-459a-a991-e4f602d73f66}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

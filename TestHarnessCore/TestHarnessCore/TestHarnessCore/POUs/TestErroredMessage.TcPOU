@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TestErroredMessage" Id="{02c45f71-f372-4f3c-be0b-25066d4574e8}" SpecialFunc="None">
+    <Declaration><![CDATA[// A failure message that marks the test as ERRORED, not failed: the code under test
+// was never exercised, because a precondition was absent - missing hardware, an
+// unset parameter, an absent fixture.
+//
+//     Assert(bCondition := FALSE, sMessage := TestErroredMessage(Reason := 'no EL7041 at slot 3'));
+//
+// TF1140 reports it as a failure; the 'ERRORED: ' prefix lets CI or a reader tell
+// the two apart.
+FUNCTION TestErroredMessage : T_MaxString
+VAR_INPUT
+	Reason : T_MaxString;   // what is missing, and what to fix
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[TestErroredMessage := CONCAT('ERRORED: ', Reason);]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

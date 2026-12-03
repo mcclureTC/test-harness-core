@@ -1,21 +1,33 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
   <POU Name="MAIN" Id="{6ad23a12-ff60-4084-95d3-efc5edf615eb}" SpecialFunc="None">
-    <Declaration><![CDATA[// The verifier's task entry point.
+    <Declaration><![CDATA[// The Verifier's entry point. Declaring an instance is what registers a TF1140 test:
+// FB_TestCaseBase adds each instance to the test controller, which calls the bodies
+// when the TcTestClient asks. 11 tests; keep this count in step with the README.
+PROGRAM MAIN
+VAR
+	// Compare
+	CompareTypesMustMatch                : TEST_CompareTypesMustMatch;
+	CompareFloatsExactly                 : TEST_CompareFloatsExactly;
+	CompareTextByContent                 : TEST_CompareTextByContent;
+	CompareOtherTypesByBytes             : TEST_CompareOtherTypesByBytes;
+	BufferCompareFindsTheFirstDifference : TEST_BufferCompareFindsTheFirstDifference;
 
-//
+	// Render
+	ValueRendering                       : TEST_ValueRendering;
+	ValueBriefShortens                   : TEST_ValueBriefShortens;
+	TypeNamesForMessages                 : TEST_TypeNamesForMessages;
 
-// The floor check stands alone and runs first: it proves the harness can run a
+	// Wait
+	WaitExpiresOnTheRightCycle           : TEST_WaitExpiresOnTheRightCycle;
+	TimeoutDiagnosticWording             : TEST_TimeoutDiagnosticWording;
 
-// test at all, WITHOUT using the harness to prove it. Read PRG_FloorCheck.AllGood
-
-// before trusting anything in PRG_UnitTests - if the runner is broken, every test
-
-// reports NotStarted and that looks exactly like a wiring mistake.
-PROGRAM MAIN]]></Declaration>
+	// Messages
+	MessagePrefixes                      : TEST_MessagePrefixes;
+END_VAR]]></Declaration>
     <Implementation>
-      <ST><![CDATA[PRG_FloorCheck();
-PRG_UnitTests();]]></ST>
+      <ST><![CDATA[// The test controller talks to the TcTestClient and runs the queued tests. Call it every cycle.
+Tc3_PlcTestFramework.F_CallTestController();]]></ST>
     </Implementation>
   </POU>
 </TcPlcObject>

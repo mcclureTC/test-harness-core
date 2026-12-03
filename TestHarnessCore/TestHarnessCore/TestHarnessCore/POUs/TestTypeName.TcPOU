@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TestTypeName" Id="{78b46893-7e83-4a09-83c7-fee359968ce7}" SpecialFunc="None">
+    <Declaration><![CDATA[// The name of a type class, for a type-mismatch message.
+//
+// Covers the elementary types a test compares most. Anything else is named by its
+// type-class number rather than left blank, so the message still says that the
+// two types differ.
+FUNCTION TestTypeName : STRING(40)
+VAR_INPUT
+	TypeClass : __SYSTEM.TYPE_CLASS;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE TypeClass OF
+	__SYSTEM.TYPE_CLASS.TYPE_BOOL:    TestTypeName := 'BOOL';
+	__SYSTEM.TYPE_CLASS.TYPE_BYTE:    TestTypeName := 'BYTE';
+	__SYSTEM.TYPE_CLASS.TYPE_WORD:    TestTypeName := 'WORD';
+	__SYSTEM.TYPE_CLASS.TYPE_DWORD:   TestTypeName := 'DWORD';
+	__SYSTEM.TYPE_CLASS.TYPE_LWORD:   TestTypeName := 'LWORD';
+	__SYSTEM.TYPE_CLASS.TYPE_SINT:    TestTypeName := 'SINT';
+	__SYSTEM.TYPE_CLASS.TYPE_INT:     TestTypeName := 'INT';
+	__SYSTEM.TYPE_CLASS.TYPE_DINT:    TestTypeName := 'DINT';
+	__SYSTEM.TYPE_CLASS.TYPE_LINT:    TestTypeName := 'LINT';
+	__SYSTEM.TYPE_CLASS.TYPE_USINT:   TestTypeName := 'USINT';
+	__SYSTEM.TYPE_CLASS.TYPE_UINT:    TestTypeName := 'UINT';
+	__SYSTEM.TYPE_CLASS.TYPE_UDINT:   TestTypeName := 'UDINT';
+	__SYSTEM.TYPE_CLASS.TYPE_ULINT:   TestTypeName := 'ULINT';
+	__SYSTEM.TYPE_CLASS.TYPE_REAL:    TestTypeName := 'REAL';
+	__SYSTEM.TYPE_CLASS.TYPE_LREAL:   TestTypeName := 'LREAL';
+	__SYSTEM.TYPE_CLASS.TYPE_STRING:  TestTypeName := 'STRING';
+	__SYSTEM.TYPE_CLASS.TYPE_WSTRING: TestTypeName := 'WSTRING';
+ELSE
+	TestTypeName := CONCAT('type class ', LREAL_TO_FMTSTR(in := TO_LREAL(TO_DINT(TypeClass)), iPrecision := 0, bRound := FALSE));
+END_CASE]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

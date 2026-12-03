@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_ValueRendering" Id="{f21807e7-9bcc-4f0a-ae60-f3fa8c70f6d0}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TestValueString renders every value as something readable' }
+{ attribute 'Category' := 'TestHarnessCore/Render' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// Anything without a friendlier form renders as hex rather than as nothing: a
+// failed comparison reading 'expected , actual ' tells the reader nothing.
+FUNCTION_BLOCK TEST_ValueRendering EXTENDS FB_TestCaseBase
+VAR
+	_Rendered   : T_MaxString;
+	_SomeDint   : DINT := 42;
+	_SomeReal   : LREAL := 1.25;
+	_SomeText   : STRING(20) := 'homed';
+	_SomeWide   : WSTRING(20) := "wide";
+	_SomeBool   : BOOL := TRUE;
+	_SomeColour : E_PureColour := E_PureColour.Green;
+	_Number     : ST_NumericValue;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[_Rendered := TestValueString(Value := _SomeDint);
+AssertTrue(bCondition := FIND(_Rendered, '42') > 0, sMessage := 'an integer renders as its digits');
+_Rendered := TestValueString(Value := _SomeReal);
+AssertTrue(bCondition := FIND(_Rendered, '1.25') > 0, sMessage := 'a float renders with its fractional part');
+_Rendered := TestValueString(Value := _SomeText);
+AssertTrue(bCondition := FIND(_Rendered, 'homed') > 0, sMessage := 'a string renders its content');
+_Rendered := TestValueString(Value := _SomeWide);
+AssertTrue(bCondition := FIND(_Rendered, 'wide') > 0, sMessage := 'a WSTRING renders all of its content');
+_Rendered := TestValueString(Value := _SomeBool);
+AssertTrue(bCondition := FIND(_Rendered, 'TRUE') > 0, sMessage := 'a BOOL renders as TRUE or FALSE');
+_Rendered := TestValueString(Value := _SomeColour);
+AssertTrue(bCondition := FIND(_Rendered, '16#') > 0, sMessage := 'an enum renders as its bytes rather than nothing');
+
+AssertTrue(bCondition := TestValueIsText(Value := _SomeText), sMessage := 'a STRING is text');
+AssertTrue(bCondition := TestValueIsText(Value := _SomeWide), sMessage := 'so is a WSTRING');
+AssertFalse(bCondition := TestValueIsText(Value := _SomeDint), sMessage := 'a DINT is not');
+AssertTrue(bCondition := TestValueIsFloat(Value := _SomeReal), sMessage := 'an LREAL is a float');
+AssertFalse(bCondition := TestValueIsFloat(Value := _SomeDint), sMessage := 'a DINT is not');
+
+_Number := TestValueAsLReal(Value := _SomeDint);
+AssertTrue(bCondition := _Number.IsNumeric, sMessage := 'a DINT converts');
+AssertAbsEqual(fActual := _Number.Value, fExpected := 42.0, fTolerance := 1.0E-9, sMessage := 'and keeps its value');
+_Number := TestValueAsLReal(Value := _SomeText);
+AssertFalse(bCondition := _Number.IsNumeric, sMessage := 'a STRING does not convert');
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{26035d7c-d0d9-49a0-861b-9a3d76875967}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

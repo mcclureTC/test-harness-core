@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_MessagePrefixes" Id="{2d6d2a7c-90c1-4cef-8284-5d6c1c3bf056}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TestErroredMessage and TestSkippedMessage add the prefixes CI reads' }
+{ attribute 'Category' := 'TestHarnessCore/Messages' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// TF1140 knows only pass and fail. The prefixes are how a reader, or CI, tells an
+// errored test from a failed one and a skipped test from a passed one.
+FUNCTION_BLOCK TEST_MessagePrefixes EXTENDS FB_TestCaseBase
+VAR
+	_Message  : T_MaxString;
+	_Expected : T_MaxString;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[_Message  := TestErroredMessage(Reason := 'no EL7041 at slot 3');
+_Expected := 'ERRORED: no EL7041 at slot 3';
+AssertEqual(anyActual := _Message, anyExpected := _Expected, sMessage := 'the errored prefix');
+
+_Message  := TestSkippedMessage(Reason := 'no axes on this target');
+_Expected := 'SKIPPED: no axes on this target';
+AssertEqual(anyActual := _Message, anyExpected := _Expected, sMessage := 'the skipped prefix');
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{0a00d09d-cb2f-4d3a-84f0-6bf71831683b}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -7,7 +7,7 @@
 
 // Used only to decide whether a failed exact comparison deserves the hint about
 
-// AssertNear and AssertWithin. Never used to apply a tolerance.
+// TF1140's AssertAbsEqual and AssertRelEqual. Never used to apply a tolerance.
 FUNCTION TestValueIsFloat : BOOL
 VAR_INPUT
 	Value : ANY;

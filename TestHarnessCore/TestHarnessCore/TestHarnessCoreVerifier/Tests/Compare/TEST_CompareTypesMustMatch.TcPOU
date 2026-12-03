@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_CompareTypesMustMatch" Id="{d22ce589-ce48-445f-bdd2-a924df57bb98}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TestValueCompare treats different types as a mismatch, as TF1140 does' }
+{ attribute 'Category' := 'TestHarnessCore/Compare' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// TF1140's AssertEqual fails INT#5 against DINT#5 with a type mismatch [A10]. 0.1.0
+// matches that, so a check moved between TestValueCompare and AssertEqual never
+// changes its verdict. (0.0.x compared numerics by value across widths.)
+FUNCTION_BLOCK TEST_CompareTypesMustMatch EXTENDS FB_TestCaseBase
+VAR
+	_Comparison   : ST_CompareResult;
+	_SmallFive    : INT    := 5;
+	_BigFive      : DINT   := 5;
+	_OtherFive    : DINT   := 5;
+	_Six          : DINT   := 6;
+	_SomeText     : STRING(20)  := 'five';
+	_SomeWideText : WSTRING(20) := "five";
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// --- same type, same value -------------------------------------------------
+_Comparison := TestValueCompare(Expected := _BigFive, Actual := _OtherFive);
+AssertTrue(bCondition := _Comparison.IsEqual, sMessage := 'DINT#5 equals DINT#5');
+AssertTrue(bCondition := _Comparison.Kind = E_FailureKind.None, sMessage := 'and carries no failure kind');
+
+// --- same type, different value --------------------------------------------
+_Comparison := TestValueCompare(Expected := _BigFive, Actual := _Six);
+AssertFalse(bCondition := _Comparison.IsEqual, sMessage := '5 does not equal 6');
+AssertTrue(bCondition := _Comparison.Kind = E_FailureKind.ValueMismatch, sMessage := 'and that is a value mismatch');
+
+// --- different widths: a type mismatch, named --------------------------------
+_Comparison := TestValueCompare(Expected := _SmallFive, Actual := _BigFive);
+AssertFalse(bCondition := _Comparison.IsEqual, sMessage := 'INT#5 does not equal DINT#5');
+AssertTrue(bCondition := _Comparison.Kind = E_FailureKind.TypeMismatch, sMessage := 'and that is a type mismatch');
+AssertTrue(bCondition := FIND(_Comparison.Diagnostic, 'expected INT, actual DINT') > 0,
+           sMessage := 'the message names both types');
+
+// --- a number against text, and STRING against WSTRING ----------------------
+_Comparison := TestValueCompare(Expected := _BigFive, Actual := _SomeText);
+AssertTrue(bCondition := _Comparison.Kind = E_FailureKind.TypeMismatch, sMessage := 'a number against a string is a type mismatch');
+_Comparison := TestValueCompare(Expected := _SomeText, Actual := _SomeWideText);
+AssertTrue(bCondition := _Comparison.Kind = E_FailureKind.TypeMismatch, sMessage := 'STRING against WSTRING is a type mismatch');
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{5e2b9678-b492-46f0-9905-6e7d922070f6}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

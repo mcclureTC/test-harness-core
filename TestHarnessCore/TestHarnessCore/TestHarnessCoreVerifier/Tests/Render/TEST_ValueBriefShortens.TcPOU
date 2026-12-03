@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_ValueBriefShortens" Id="{986dcc1d-8707-44c9-b774-454b07f76a9f}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TestValueBrief shortens long values and marks them' }
+{ attribute 'Category' := 'TestHarnessCore/Render' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// TestValueBrief keeps a composed message inside CONCAT's 255-character ceiling:
+// two full values plus the words between them do not fit. These tests assert the
+// behaviour, not the budget's exact value.
+FUNCTION_BLOCK TEST_ValueBriefShortens EXTENDS FB_TestCaseBase
+VAR
+	_Short    : T_MaxString := 'homed';
+	_Long     : T_MaxString;
+	_Empty    : T_MaxString := '';
+	_Result   : T_MaxString;
+	_Expected : T_MaxString;
+	_Index    : DINT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[_Long := '';
+FOR _Index := 1 TO 20 DO
+	_Long := CONCAT(_Long, 'ABCDEFGHIJ');
+END_FOR
+
+_Result   := TestValueBrief(Value := _Short);
+_Expected := _Short;
+AssertEqual(anyActual := _Result, anyExpected := _Expected, sMessage := 'a short value is returned unchanged');
+_Result   := TestValueBrief(Value := _Empty);
+_Expected := _Empty;
+AssertEqual(anyActual := _Result, anyExpected := _Expected, sMessage := 'and so is an empty one');
+
+_Result := TestValueBrief(Value := _Long);
+AssertTrue(bCondition := LEN(_Result) < LEN(_Long), sMessage := 'a long value is shortened');
+AssertTrue(bCondition := FIND(_Result, '...') > 0, sMessage := 'and marked with an ellipsis');
+AssertTrue(bCondition := LEN(_Result) <= 100, sMessage := 'shortened well inside the 255 ceiling');
+AssertTrue(bCondition := FIND(_Result, 'ABCDEFGHIJ') = 1, sMessage := 'the beginning of the value is kept');
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{a27102be-26e5-42c4-8486-c9572b809d8c}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

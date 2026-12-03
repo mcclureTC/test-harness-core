@@ -1,40 +1,52 @@
-# Documentation for 0.0.11
+# TestHarnessCore 0.1.0: applying this update
 
-Five files, all at the repository root. Copy them over your working copy.
+These files were written without TwinCAT, so nothing here has been compiled. The
+first build is the first check.
 
-| File | Change |
-|---|---|
-| `README.md` | test counts (96 -> 111); a **Skip** feature row; re-runs keep skips; link to the changelog |
-| `Implementation_Guide.md` | new *Skipping a suite* (§7); library version in the target info; the four run banners and events (§8); the outcome rule and a skipped case in the document (§9); `SkippedCount` and `PassedCount` in CI (§10) |
-| `Maintenance_Guide.md` | five new *Decisions that will look wrong* (§3); deliberate log lines (§4); changing the event class (§5); two working practices (§6); known gaps corrected and updated (§8) |
-| `CHANGELOG.md` | **new**: everything since 0.0.4, starting with results that can change on upgrade |
-| `.gitignore` | exempts `ExternalTypes.tmc` from `*.tmc`, so it can be committed |
+## 1. Apply
 
-## Publish it with the code, in one commit
-
-The docs describe 0.0.11. Pushed without the code, they describe a library GitHub
-does not have. One commit, from your working copy, where the project is 0.0.11:
+Copy the contents of this package over a working copy of the `V0.1.0` branch, made
+from `main` at `90559bf` (V 0.0.11). Then delete the files listed in
+`DELETED_FILES.txt`; copying cannot remove them. With git:
 
 ```
-git add README.md Implementation_Guide.md Maintenance_Guide.md CHANGELOG.md .gitignore
-git add TestHarnessCore/TestHarnessCore/TestHarnessCore/ExternalTypes.tmc
-git add TestHarnessCore.library
-git add TestHarnessCore
-git status          # check before committing - see below
-git commit -m "V0.0.11"
-git push
+git rm --pathspec-from-file=DELETED_FILES.txt
 ```
 
-Before committing, check `git status` shows:
+## 2. Build and check
 
-- `ExternalTypes.tmc` as **new**. It must carry 13 events, `RunSkipped` and
-  `RunErrored` last. It was never in the repository, so without it a fresh clone
-  cannot build the library.
-- `TestHarnessCore.library` as **modified**. It is tracked even though `.gitignore`
-  lists `*.library`, so save the 0.0.11 build over it first.
-- The library project's `ProjectVersion` as `0.0.11`.
-- **No** `TestHarnessCore.tmc` or `TestHarnessCoreVerifier.tmc`. Those are generated
-  on every build and stay ignored.
+1. Open `TestHarnessCore/TestHarnessCore.sln` in XAE (3.1.4026 or later).
+2. Build the library project. Expect no errors. The parts most likely to need a
+   touch, because their exact form could not be checked without a compiler:
+   - `TestTypeName`: the `ELSE` branch converts the type-class enum with
+     `TO_DINT(TypeClass)`;
+   - `BYTE_TO_HEXSTR(in :=, iPrecision :=, bLoCase :=)` and
+     `WSTRING_TO_STRING2(pDstString :=, pSrcWString :=, nDstSize :=)`, written with
+     parameter names from Beckhoff's documentation.
+3. Install the library (or keep the project reference), then build the Verifier. It now
+   references `Tc3_PlcTestFramework`.
+4. Activate the Verifier with Autostart Boot Project on, connect the TcTestClient,
+   initialise and queue all. **Expect 11 tests, all passing.**
+5. Save the library over `TestHarnessCore.library`, so the committed file is 0.1.0.
 
-The commit name follows the repository's own pattern: earlier releases are commits
-named `V0.0.3` and `V0.0.4`, with no tags.
+## 3. Commit
+
+One commit, named `V0.1.0` like the earlier releases. Before committing, check that
+`git status` shows:
+
+- `ProjectVersion` 0.1.0 in `TestHarnessCore.plcproj`, and `Global_Version` and
+  `F_GetVersion` at 0.1.0 after the build;
+- `TestHarnessCore.library` modified;
+- every file in `DELETED_FILES.txt` deleted, including `ExternalTypes.tmc`;
+- no generated `TestHarnessCore.tmc` or `TestHarnessCoreVerifier.tmc`.
+
+`.gitignore` still exempts `ExternalTypes.tmc`; the line is now unused and harmless.
+
+## 4. The examples
+
+`TF1140_Examples_2.0.6_THC.zip` is the 2.0.6 examples package with two tests
+rewritten to use TestHarnessCore 0.1.0 and renamed `TEST_…`:
+`TEST_TonDebouncer_RealTime` (`TestWait`) and `TEST_ByteBuffer_RoundTrip`
+(`TestBufferCompare`). `Test_ScaleRaw_ClampsOutOfRange` keeps its original name and
+compares its struct field by field, because the struct has padding.
+ExampleLibTests now references TestHarnessCore, so install 0.1.0 first. The expected count stays at 24.

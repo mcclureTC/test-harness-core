@@ -1,145 +1,111 @@
 # TestHarnessCore
 
-A unit and integration test framework for TwinCAT 3, written in Structured Text.
+A small library that adds to Beckhoff's TwinCAT 3 Test Framework (TF1140) what
+TF1140 does not do: comparisons whose failure messages show both values, a wait
+bounded in scans that names the step it was waiting in, and messages that mark a
+test as errored or skipped.
 
-Tests run **on the PLC**, in the task, against the code as it is actually
-scheduled. Nothing is simulated off-target and nothing needs a PC to be
-connected once the project is deployed.
+Every test stays an ordinary TF1140 test: it `EXTENDS FB_TestCaseBase`, uses TF1140's
+own assertions, steps and `Succeed()`, and is run by the TcTestClient or
+`TcTestClientCli.exe`. TestHarnessCore returns values that the test passes to
+TF1140's `Assert`. It holds no reference to the test and references no TF1140 type.
 
-```
-===  RUN PASSED  111 passed, 0 failed, 0 errored, 0 skipped, of 111
-```
+Version 0.1.0. Requires TwinCAT 3.1 build 4026 or later; tests also need TF1140
+(tested against 2.0.6).
 
 ---
 
-## Why this exists
+## What it adds
 
-A test that cannot run on the target is not testing the thing you ship. PLC code
-is shaped by the scan: state machines advance one step per cycle, motion takes
-hundreds of cycles to finish, and a race that only appears at a 1 ms task period
-will never appear anywhere else.
+| Part | What it does | Why TF1140 needs it |
+|---|---|---|
+| `TestValueCompare(Expected, Actual) : ST_CompareResult` | Compares any two values under TF1140's rules and says why they differ, with both values rendered | TF1140 prints a struct as nothing and rounds an LREAL until two different values look the same |
+| `TestBufferCompare(Expected, ExpectedLength, Actual, ActualLength) : ST_CompareResult` | Compares two byte regions: length first, then the offset of the first difference | TF1140 has no byte comparison |
+| `TestValueString(Value) : T_MaxString` | Renders any value for a message; structs and arrays as bytes | For messages you build yourself |
+| `TestWait` | Waits for a condition for at most N scans: `Poll(Condition, Cycles, StepLabel)`, `HasExpired`, `Message`, `Reset()` | TF1140's timeout is wall clock and names no step |
+| `TestErroredMessage(Reason)`, `TestSkippedMessage(Reason)` | `ERRORED: …` and `SKIPPED: …` messages for `Assert` and `Succeed` | TF1140 has only pass and fail |
 
-TestHarnessCore is built around that rather than despite it.
-
-- **A test may take as many scans as it needs.** It returns `FALSE` until it is
-  done. There is no "wait for" that blocks the task.
-- **Every test has a deadline**, in scans or wall-clock time or both, so a test
-  that hangs ends the test rather than the machine.
-- **Tests run one at a time.** They share the scan and usually share fixtures, so
-  predictable beats fast.
-- **Results leave the PLC in a form CI understands** — a JUnit XML document, plus
-  TwinCAT event-log entries and system-log lines.
-
-## What it is not
-
-It does not mock, stub or intercept. There is no reflection and no code
-generation. A test is a function block you write, and a fake is a function block
-you write that implements the same interface as the real thing — which is
-dependency inversion, and works because you designed for it, not because the
-framework did anything clever.
-
-It also does not run on a build server without a PLC. The tests execute on real
-or simulated TwinCAT runtime; the artifact they produce is what your build server
-reads.
+Helpers used by those parts are public too: `TestValueBrief`, `TestValueBytes`,
+`TestValueAsLReal`, `TestValueIsFloat`, `TestValueIsText`, `TestTypeName`,
+`TestTimeoutDiagnostic`, `ST_CompareResult`, `ST_NumericValue`, `E_FailureKind`.
 
 ---
 
 ## What a test looks like
 
 ```iecst
-FUNCTION_BLOCK TEST_ValveOpensWithinTwoSeconds IMPLEMENTS I_Test
+{ attribute 'Name'     := 'the axis homes to the reference position' }
+{ attribute 'Category' := 'Gantry/Integration/Axes' }
+{ attribute 'Timeout'  := 't#10s' }        // backstop; TestWait fires first
+FUNCTION_BLOCK TEST_AxisHomesToReference EXTENDS FB_TestCaseBase
 VAR
-    _Valve : FB_Valve;
+    _Axis           : I_Axis;
+    _HomingWait     : TestWait;
+    _ActualPosition : LREAL;           // mm
+    _FailureMessage : T_MaxString;     // held until the axis is released
+END_VAR
+VAR CONSTANT
+    PhaseStart := 0;  PhaseHoming := 1;  PhaseRelease := 2;  PhaseJudge := 3;
 END_VAR
 
-// ---- Run ----------------------------------------------------------------
-METHOD Run : BOOL
-VAR_INPUT
-    Enable : BOOL;
-    Test   : I_TestAssertions;
-END_VAR
+CASE GetCurrentStep() OF
+    PhaseStart:
+        _FailureMessage := '';
+        _HomingWait.Reset();
+        _Axis.Home();
+        IncStep();
 
-_Valve.Open();
+    PhaseHoming:
+        IF _HomingWait.Poll(Condition := _Axis.IsHomed, Cycles := 500, StepLabel := 'Homing') THEN
+            _ActualPosition := _Axis.Position;              // observe while holding
+            IncStep();
+        ELSIF _HomingWait.HasExpired THEN
+            _FailureMessage := _HomingWait.Message;         // fail after the release
+            IncStep();
+        END_IF
 
-IF NOT _Valve.IsOpen THEN
-    Run := FALSE;          // not finished - called again next scan
-    RETURN;
-END_IF
+    PhaseRelease:
+        _Axis.Disable();
+        IF NOT _Axis.IsEnabled THEN IncStep(); END_IF
 
-Test.AssertTrue(_Valve.IsOpen, 'the valve reported open');
-Run := TRUE;               // finished
+    PhaseJudge:                                             // judge what was observed
+        IF _FailureMessage <> '' THEN
+            Assert(bCondition := FALSE, sMessage := _FailureMessage);
+        ELSE
+            AssertAbsEqual(fActual := _ActualPosition, fExpected := 0.0, fTolerance := 0.01,
+                           sMessage := 'home position, mm');
+            Succeed();
+        END_IF
+END_CASE
 ```
 
-and the composition root that runs it:
+Two conventions run through the library and its examples:
 
-```iecst
-PROGRAM PRG_Tests
-VAR
-    Runner    : TestRun<1>;
-    Suite     : TestSuite<20>;
-    JUnitSink : TestJUnitReporter;
-    Valve     : TEST_ValveOpensWithinTwoSeconds;
-    Budgets   : ST_TestBudgets;
-    Wired     : BOOL;
-END_VAR
+- **Test function blocks start with `TEST_`**, so they are easy to pick out.
+- **Every argument is named** (`sMessage := …`), never positional, so a parameter
+  that is renamed or reordered becomes a compile error, not a swapped value.
 
-IF NOT Wired THEN
-    Wired := TRUE;
-
-    Suite.SetLabel('Valves');
-    Suite.Register(Valve, 'the valve opens within two seconds', Budgets);
-
-    JUnitSink.SetPath('C:\ProgramData\Beckhoff\TwinCAT\3.1\Boot\Results.xml');
-
-    Runner.SetLabel('nightly');
-    Runner.AddReporter(JUnitSink);
-    Runner.AddSuite(Suite);
-END_IF
-
-Runner.Run(Enable := TRUE);
-```
-
-That is the whole of it. `Runner.IsComplete` tells you when the run has finished
-and `JUnitSink.IsIdle` tells you when the file has landed.
+The [Implementation Guide](Implementation_Guide.md) covers each part and the
+patterns: observe, release, then assert; setup as steps; errored versus failed.
 
 ---
 
-## Features
+## The Verifier
 
-| | |
-|---|---|
-| **Multi-scan tests** | A test returns `FALSE` until it is finished. Setup and teardown may span scans too. |
-| **Three-phase lifecycle** | Optional `Setup` and `Teardown`, each with its own deadline, each guaranteed to run. |
-| **Deadlines** | Per test, in scans or wall-clock time, with suite-wide defaults. A hung test fails; it does not hang the run. |
-| **Twelve assertions** | Equality across any type, ordering, absolute and relative tolerance, ranges, raw buffers, scan budgets. |
-| **Typed failures** | `ValueMismatch`, `TypeMismatch`, `SizeMismatch`, `Timeout`, `Environment` — CI can group by them. |
-| **Failed vs errored** | A failure means the code is wrong. An error means the test could not run. Counted apart. |
-| **Reporting** | JUnit XML for CI, TwinCAT EventLogger events for HMI and operators, system-log lines for a glance. Attach any combination. |
-| **Suite watchdog** | A suite that stops progressing is named, abandoned and reported rather than holding the run open. |
-| **Skip** | Rule a suite out on a target where it must not run. Its tests never run, not even in a re-run, and are still reported by name, as skipped. |
-| **Re-run** | Repeat a whole run — skipped suites stay skipped — or re-run one test while debugging without polluting the result document. |
+`TestHarnessCoreVerifier` is the library's own test project: 11 TF1140 tests of the
+comparison rules, rendering, `TestWait` and the message prefixes. Build it, activate
+it, and run it from the TcTestClient; all 11 should pass.
 
-## Requirements
+---
 
-TwinCAT 3.1 build 4026. References `Tc2_Standard`, `Tc2_System`, `Tc2_Utilities`,
-`Tc3_Module`, `Tc3_EventLogger` and `Tc3_JsonXml`.
+## Coming from 0.0.x
 
-No other project setup. The event class the EventLogger sink raises against ships
-inside the library as an external type, so adding the reference is enough.
+0.1.0 is a breaking release. TF1140 now does what THC's runner did, so the runner,
+suites, registry, run, reporters and their interfaces are gone. What is left is
+listed above. See the [changelog](CHANGELOG.md) for everything removed and for the
+one rule that changed: `TestValueCompare` now treats different types as a mismatch,
+as TF1140 does.
 
-## Getting started
+## License
 
-Read **`Implementation_Guide.md`**. It covers writing tests, the assertion
-surface, deadlines, setup and teardown, fakes, composition and CI.
-
-**`Maintenance_Guide.md`** is for changing the library itself.
-
-**`CHANGELOG.md`** lists what changed between versions — first, the results that
-can change when you upgrade.
-
-## Verification
-
-`TestHarnessCoreVerifier` is a separate project that tests this one, using this
-one. It runs 111 tests plus an independent floor check that drives the registry,
-arbiter and runner by hand — so that a framework defect cannot disguise itself as
-a passing run.
+See [License.md](License.md).
