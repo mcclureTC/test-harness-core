@@ -2,19 +2,30 @@
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
   <GVL Name="GVL_TrialRig" Id="{a3d390ed-4681-47ce-87bb-5ca489e3d9af}">
     <Declaration><![CDATA[// The simulated rig for TK04 and TK05, and what the CleanUp methods found.
-// Read it in a watch window after the run; TEST_TK05_RigIsSafeAfterwards checks it
-// when it runs after the holding tests.
+//
+// The client restarts TwinCAT after a failed test, in restart mode after every test,
+// so the record is PERSISTENT: TwinCAT saves it when it stops and restores it when
+// it starts, and TEST_TK05_RigIsSafeAfterwards can read it in a later test. The valve
+// itself is not persistent: a restart drops its command, as it would a real output.
+//
+// If a CleanUp count reads 0 after its test has run, CleanUp did not run before the
+// restart, and only the restart released the valve.
 {attribute 'qualified_only'}
 VAR_GLOBAL
 	Valve : TrialValve;
+END_VAR
 
+{attribute 'qualified_only'}
+VAR_GLOBAL PERSISTENT
 	// TEST_FAILING_TK04_FailsWhileHolding
+	HoldingFailureReachedVerdict    : BOOL;    // set by the test as it fails; tells 'not run yet' from 'CleanUp never ran'
 	HoldingFailureScansAtVerdict    : UDINT;   // scans the valve had been open when the test failed
 	HoldingFailureCleanUps          : UDINT;   // calls to its CleanUp
 	HoldingFailureValveWasOpen      : BOOL;    // the valve was still commanded open when CleanUp ran
 	HoldingFailureScansAfterVerdict : UDINT;   // scans the valve stayed open after the failure
 
 	// TEST_FAILING_TK05_TimesOutWhileHolding
+	TimeoutTestStarted  : BOOL;                // set by the test as it opens the valve
 	TimeoutCleanUps     : UDINT;               // calls to its CleanUp
 	TimeoutValveWasOpen : BOOL;                // the valve was still commanded open when CleanUp ran
 	TimeoutScansHeld    : UDINT;               // scans the valve was open before CleanUp closed it

@@ -18,6 +18,7 @@ END_VAR]]></Declaration>
     <Implementation>
       <ST><![CDATA[CASE GetCurrentStep() OF
 	StepOpen:
+		GVL_TrialRig.TimeoutTestStarted := TRUE;
 		GVL_TrialRig.Valve.Open();
 		IncStep();
 

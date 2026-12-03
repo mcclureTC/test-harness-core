@@ -16,6 +16,8 @@
     <Implicit_KindOfTask>{70ca8cbf-c6e3-4b04-a305-df6cc868d02b}</Implicit_KindOfTask>
     <Implicit_Jitter_Distribution>{f9d8ecf2-de91-4903-b2fc-7efa307889d7}</Implicit_Jitter_Distribution>
     <LibraryReferences>{6abf61ae-34ec-45df-bd14-d379bcefd349}</LibraryReferences>
+    <CompilerDefines>
+    </CompilerDefines>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="DUTs\E_PureColour.TcDUT">

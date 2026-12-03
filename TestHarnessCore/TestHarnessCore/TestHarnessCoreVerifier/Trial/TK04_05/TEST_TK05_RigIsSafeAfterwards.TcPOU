@@ -8,9 +8,13 @@
 // TK04 and TK05: is the rig safe when a test fails or times out while holding an
 // output? The valve is GVL_TrialRig.Valve, run by MAIN every scan.
 //
-// Declared after the two holding tests. If TF1140 runs it before them, the first
-// assertion says so; read GVL_TrialRig in a watch window instead. On success it
-// clears the CleanUp counts, so a Fast Mode rerun starts from zero.
+// Declared after the two holding tests, and reads what they left in GVL_TrialRig,
+// which is persistent so that it survives the restarts between tests. It tells
+// three cases apart:
+//   - a holding test has not run yet: its marker is FALSE;
+//   - it ran but its CleanUp did not, before the restart: marker TRUE, count 0;
+//   - CleanUp ran once: count 1.
+// It clears the markers and counts at the end, so the next run starts from nothing.
 FUNCTION_BLOCK TEST_TK05_RigIsSafeAfterwards EXTENDS FB_TestCaseBase
 VAR
 	_ExpectedCleanUps : UDINT := 1;
@@ -18,23 +22,30 @@ VAR
 	_Summary          : T_MaxString;
 END_VAR]]></Declaration>
     <Implementation>
-      <ST><![CDATA[AssertTrue(bCondition := (GVL_TrialRig.HoldingFailureCleanUps > 0) AND (GVL_TrialRig.TimeoutCleanUps > 0),
-           sMessage := 'ran before both holding tests finished: read GVL_TrialRig in a watch window instead');
+      <ST><![CDATA[AssertTrue(bCondition := GVL_TrialRig.HoldingFailureReachedVerdict AND GVL_TrialRig.TimeoutTestStarted,
+           sMessage := 'ran before both holding tests: nothing to check yet');
 AssertFalse(bCondition := GVL_TrialRig.Valve.IsCommandedOpen, sMessage := 'the valve is closed after both');
 
 _CleanUps := GVL_TrialRig.HoldingFailureCleanUps;
-AssertEqual(anyActual := _CleanUps, anyExpected := _ExpectedCleanUps, sMessage := 'CleanUp ran once after the failure');
+AssertEqual(anyActual := _CleanUps, anyExpected := _ExpectedCleanUps,
+            sMessage := 'CleanUp ran once after the failure, before any restart (0: only the restart released the valve)');
 _CleanUps := GVL_TrialRig.TimeoutCleanUps;
-AssertEqual(anyActual := _CleanUps, anyExpected := _ExpectedCleanUps, sMessage := 'CleanUp ran once after the timeout');
+AssertEqual(anyActual := _CleanUps, anyExpected := _ExpectedCleanUps,
+            sMessage := 'CleanUp ran once after the timeout, before any restart (0: only the restart released the valve)');
 
 _Summary := CONCAT(CONCAT('valve held ', UDINT_TO_STRING(GVL_TrialRig.HoldingFailureScansAfterVerdict)),
                    CONCAT(' scans after the failure, ', UDINT_TO_STRING(GVL_TrialRig.TimeoutScansHeld)));
 _Summary := CONCAT(_Summary, ' scans in all before the timeout');
 
-// Clear the record so a Fast Mode rerun starts from zero.
-GVL_TrialRig.HoldingFailureCleanUps := 0;
-GVL_TrialRig.TimeoutCleanUps        := 0;
-Succeed(sMessage := _Summary);]]></ST>
+// Clear the markers and counts, pass or fail: assertions do not stop the body, so
+// this runs either way and the next run starts from nothing. The scan counts stay,
+// to be read online, in case the Succeed message does not reach the result file.
+GVL_TrialRig.HoldingFailureReachedVerdict := FALSE;
+GVL_TrialRig.HoldingFailureCleanUps       := 0;
+GVL_TrialRig.TimeoutTestStarted           := FALSE;
+GVL_TrialRig.TimeoutCleanUps              := 0;
+Succeed(sMessage := _Summary);
+]]></ST>
     </Implementation>
     <Method Name="CleanUp" Id="{bedf46b0-60b1-481c-9a39-23944b325cf8}">
       <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>

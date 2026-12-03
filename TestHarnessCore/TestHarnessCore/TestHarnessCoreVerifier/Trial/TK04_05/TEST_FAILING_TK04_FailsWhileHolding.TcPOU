@@ -31,6 +31,7 @@ END_VAR]]></Declaration>
 	StepFail:
 		IF _OpenWait.Poll(Condition := GVL_TrialRig.Valve.IsOpen, Cycles := OpenBound,
 		                  StepLabel := 'Waiting for the valve to open') THEN
+			GVL_TrialRig.HoldingFailureReachedVerdict := TRUE;
 			GVL_TrialRig.HoldingFailureScansAtVerdict := GVL_TrialRig.Valve.ScansCommandedOpen;
 			Assert(bCondition := FALSE,
 			       sMessage := 'FAILING: deliberate failure with the valve held open; CleanUp must close it');
