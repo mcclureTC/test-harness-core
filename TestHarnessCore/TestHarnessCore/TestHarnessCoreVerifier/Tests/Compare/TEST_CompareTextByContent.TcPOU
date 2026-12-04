@@ -17,6 +17,8 @@ VAR
 	_WideA      : WSTRING(20) := "homed";
 	_WideB      : WSTRING(20) := "homer";
 	_WideC      : WSTRING(20) := "homed";
+	_WideZhong  : WSTRING(20) := "x$4E2D";   // x followed by U+4E2D
+	_WideWen    : WSTRING(20) := "x$6587";   // x followed by U+6587
 END_VAR]]></Declaration>
     <Implementation>
       <ST><![CDATA[_Comparison := TestValueCompare(Expected := _ShortText, Actual := _LongText);
@@ -33,6 +35,12 @@ _Comparison := TestValueCompare(Expected := _WideA, Actual := _WideB);
 AssertFalse(bCondition := _Comparison.IsEqual, sMessage := 'WSTRINGs differing after the first character are not equal');
 _Comparison := TestValueCompare(Expected := _WideA, Actual := _WideC);
 AssertTrue(bCondition := _Comparison.IsEqual, sMessage := 'identical WSTRINGs are equal');
+
+// Two characters no single-byte code page holds: converted to STRING both become the
+// same text, so only the wide comparison can tell them apart (fault injection M09
+// showed no test covered it).
+_Comparison := TestValueCompare(Expected := _WideZhong, Actual := _WideWen);
+AssertFalse(bCondition := _Comparison.IsEqual, sMessage := 'WSTRINGs differing only in characters STRING cannot hold are not equal');
 Succeed();]]></ST>
     </Implementation>
     <Method Name="CleanUp" Id="{0a609a62-fbb4-4159-b0c3-ede524d37dd4}">

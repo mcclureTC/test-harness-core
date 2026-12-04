@@ -17,6 +17,7 @@ VAR
 	_ArrayA       : ARRAY[0..7] OF BYTE := [1, 2, 3, 4, 16#2A, 6, 7, 8];
 	_ArrayB       : ARRAY[0..7] OF BYTE := [1, 2, 3, 4, 16#2A, 6, 7, 8];
 	_ArrayC       : ARRAY[0..7] OF BYTE := [1, 2, 3, 4, 16#00, 6, 7, 8];
+	_ArrayD       : ARRAY[0..7] OF BYTE := [1, 2, 3, 4, 16#2A, 6, 7, 16#FF];
 	_ArrayShort   : ARRAY[0..3] OF BYTE := [1, 2, 3, 4];
 	_ColourRed    : E_PureColour := E_PureColour.Red;
 	_ColourRedToo : E_PureColour := E_PureColour.Red;
@@ -36,6 +37,10 @@ _Comparison := TestValueCompare(Expected := _ArrayA, Actual := _ArrayB);
 AssertTrue(bCondition := _Comparison.IsEqual, sMessage := 'identical arrays are equal');
 _Comparison := TestValueCompare(Expected := _ArrayA, Actual := _ArrayC);
 AssertTrue(bCondition := FIND(_Comparison.Diagnostic, 'byte 4') > 0, sMessage := 'the message names the offset of the first difference');
+// The last byte is compared too (fault injection M05 showed no test covered it).
+_Comparison := TestValueCompare(Expected := _ArrayA, Actual := _ArrayD);
+AssertFalse(bCondition := _Comparison.IsEqual, sMessage := 'a difference in the last byte makes them unequal');
+AssertTrue(bCondition := FIND(_Comparison.Diagnostic, 'byte 7') > 0, sMessage := 'and the message names it');
 _Comparison := TestValueCompare(Expected := _ArrayA, Actual := _ArrayShort);
 AssertFalse(bCondition := _Comparison.IsEqual, sMessage := 'arrays of different length are not equal');
 AssertTrue(bCondition := _Comparison.Kind = E_FailureKind.TypeMismatch, sMessage := 'and that is a type mismatch');
