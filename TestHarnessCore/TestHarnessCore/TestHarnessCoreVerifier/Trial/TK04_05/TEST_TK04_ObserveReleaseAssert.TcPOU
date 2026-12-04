@@ -5,12 +5,16 @@
 { attribute 'Category' := 'TestHarnessCore/Trial/TK04 and TK05' }
 { attribute 'Owner'    := 'TestHarnessCore' }
 { attribute 'Timeout'  := 't#5s' }
-// TK04 and TK05: is the rig safe when a test fails or times out while holding an
-// output? The valve is GVL_TrialRig.Valve, run by MAIN every scan.
+// TK04 and TK05, a regression check: is a rig still left safe when a test fails or
+// times out while holding an output? Rerun it after upgrading TF1140; it runs with
+// the compiler define INCLUDE_TRIAL (see MAIN). The valve is GVL_TrialRig.Valve, a
+// simulation run by MAIN every scan.
 //
 // The pattern for any test that holds something: observe into locals, release, and
-// only then assert. TF1140 never calls the body again after a verdict [E04, E05], so
+// only then assert. TF1140 never calls the body again after a failure or Succeed, so
 // an assertion made while holding leaves the release to CleanUp.
+//
+// With TF1140 2.0.6 and TestHarnessCore 0.1.1: passes.
 FUNCTION_BLOCK TEST_TK04_ObserveReleaseAssert EXTENDS FB_TestCaseBase
 VAR CONSTANT
 	StepOpen    : UDINT := 0;

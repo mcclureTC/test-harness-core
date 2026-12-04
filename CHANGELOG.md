@@ -1,21 +1,38 @@
 # Changelog
 
-## 0.1.1 — unreleased
+## 0.1.1 — 2026-12-04
 
-Fixes from the stage-3 trial (TK01), which compared `TestValueCompare` with TF1140's
-`AssertEqual` over 27 pairs of values.
+Fixes from a trial on TwinCAT 3.1.4026 with TF1140 2.0.6. It compared
+`TestValueCompare` with TF1140's `AssertEqual` over 27 pairs of values, and broke
+the library in 11 small ways to check that the Verifier notices. Both now pass in
+full.
 
 ### Results that can change when you upgrade
 
-- **Floats compare bit for bit**, as TF1140's `AssertEqual` does (found in the stage-3
-  trial, TK01). 0.0 and -0.0 are now unequal, and a NaN equals an identical NaN.
-  Before this, comparing a NaN raised an FPU exception that stopped the PLC.
+- **Floats compare bit for bit**, as TF1140's `AssertEqual` does. 0.0 and -0.0 are
+  now unequal, and a NaN equals an identical NaN. Before this, comparing a NaN raised
+  an FPU exception that stopped the PLC.
 
 ### Added
 
 - `TestValueNonFiniteName`: `NaN`, `Inf` or `-Inf` for a float that is not finite, from
   its bits, so the value can be named without a floating-point operation.
 - Verifier: `TEST_CompareFloatsBitForBit` (12 tests).
+- Verifier: regression checks under `Trial`, off by default. `INCLUDE_TRIAL_TK01` runs
+  27 comparisons of `TestValueCompare` against TF1140's `AssertEqual`; `INCLUDE_TRIAL`
+  runs `TestWait` timing and rig-safety checks against a simulated valve. Rerun them
+  after upgrading TF1140; `MAIN` lists the expected results.
+
+### Changed
+
+- Verifier: three existing tests gained a case each, for faults that fault injection
+  showed went unnoticed: a difference in the last byte, for `TestValueCompare` and
+  for `TestBufferCompare`, and WSTRINGs that differ only in characters STRING cannot
+  hold. The Verifier now catches all 11 injected faults.
+- `TestWait`: the comment on `Poll` said `Cycles` was the most calls allowed with the
+  condition FALSE, which was one too many. It now says the wait expires on the
+  `Cycles`-th such call. Behaviour unchanged.
+- `F_GetVersion` returns 0.1.1.
 
 ## 0.1.0 — 2026-12-03
 

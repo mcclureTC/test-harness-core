@@ -6,7 +6,7 @@
 { attribute 'Owner'    := 'TestHarnessCore' }
 { attribute 'Timeout'  := 't#5s' }
 // Floats compare EXACTLY: a hidden epsilon makes a test passing at 1E-7 look like
-// one passing exactly. TF1140 prints 0.1 + 0.2 and 0.3 as the same text [A14]; when
+// one passing exactly. TF1140 prints 0.1 + 0.2 and 0.3 as the same text; when
 // the rendered texts match, TestValueCompare adds the bytes, which differ.
 FUNCTION_BLOCK TEST_CompareFloatsExactly EXTENDS FB_TestCaseBase
 VAR

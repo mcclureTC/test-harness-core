@@ -6,8 +6,8 @@
 { attribute 'Owner'    := 'TestHarnessCore' }
 { attribute 'Timeout'  := 't#5s' }
 // Structs, arrays and enums compare by size and then by bytes, and the message
-// names the offset of the first difference. TF1140 prints a struct as nothing
-// [A12, A13]; TestValueCompare renders its bytes.
+// names the offset of the first difference. TF1140 prints a struct or an array as
+// nothing; TestValueCompare renders its bytes.
 FUNCTION_BLOCK TEST_CompareOtherTypesByBytes EXTENDS FB_TestCaseBase
 VAR
 	_Comparison   : ST_CompareResult;

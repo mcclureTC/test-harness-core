@@ -5,8 +5,8 @@
 { attribute 'Category' := 'TestHarnessCore/Compare' }
 { attribute 'Owner'    := 'TestHarnessCore' }
 { attribute 'Timeout'  := 't#5s' }
-// TF1140's AssertEqual fails INT#5 against DINT#5 with a type mismatch [A10]. 0.1.0
-// matches that, so a check moved between TestValueCompare and AssertEqual never
+// TF1140's AssertEqual fails INT#5 against DINT#5 with a type mismatch.
+// TestValueCompare matches that, so a check moved between TestValueCompare and AssertEqual never
 // changes its verdict. (0.0.x compared numerics by value across widths.)
 FUNCTION_BLOCK TEST_CompareTypesMustMatch EXTENDS FB_TestCaseBase
 VAR

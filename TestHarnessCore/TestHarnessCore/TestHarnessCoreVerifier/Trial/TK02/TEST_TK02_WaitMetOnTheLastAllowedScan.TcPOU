@@ -5,11 +5,13 @@
 { attribute 'Category' := 'TestHarnessCore/Trial/TK02' }
 { attribute 'Owner'    := 'TestHarnessCore' }
 { attribute 'Timeout'  := 't#5s' }
-// TK02: TestWait inside a real multi-cycle TF1140 test, polled once per scan. The
-// signal rises after exactly 10 unmet polls. Cycles := N expires on the Nth unmet
-// poll, so 11 is the smallest bound that passes and 10 the largest that fails.
+// TK02, a regression check: does TestWait still expire on exactly the right scan
+// inside a real multi-cycle TF1140 test? Rerun it after upgrading TF1140 or changing
+// TestWait; it runs with the compiler define INCLUDE_TRIAL (see MAIN). The signal
+// rises after exactly 10 unmet polls. Cycles := N expires on the Nth unmet poll, so 11
+// is the smallest bound that passes and 10 the largest that fails.
 //
-// Passes: 10 unmet polls stay under the bound of 11.
+// With TF1140 2.0.6 and TestHarnessCore 0.1.1: passes, after 10 unmet polls.
 FUNCTION_BLOCK TEST_TK02_WaitMetOnTheLastAllowedScan EXTENDS FB_TestCaseBase
 VAR CONSTANT
 	StepArrange : UDINT := 0;

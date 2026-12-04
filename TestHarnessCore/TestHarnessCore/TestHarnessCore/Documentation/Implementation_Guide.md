@@ -11,9 +11,6 @@ How to use TestHarnessCore 0.1.0 in TF1140 tests.
 - [7. Patterns](#7-patterns)
 - [8. Things that will catch you out](#8-things-that-will-catch-you-out)
 
-The probe IDs in brackets ([A10], [E04]) refer to the TF1140 2.0.6 characterization
-behind these notes.
-
 ---
 
 ## 1. Setting up
@@ -57,14 +54,14 @@ The rules are TF1140's, so moving a check between `TestValueCompare` and TF1140'
 
 | Values | Rule | Kind when unequal |
 |---|---|---|
-| Different type classes | Never equal: `INT#5` against `DINT#5` fails [A10] | `TypeMismatch`, both types named |
-| Strings | By content; declared capacity ignored [A11]; WSTRING compared as WSTRING | `ValueMismatch` |
+| Different type classes | Never equal: `INT#5` against `DINT#5` fails | `TypeMismatch`, both types named |
+| Strings | By content; declared capacity ignored; WSTRING compared as WSTRING | `ValueMismatch` |
 | Floats (REAL, LREAL) | Bit for bit, as TF1140 does: exact, except that 0.0 and -0.0 differ and a NaN equals an identical NaN; no hidden epsilon, and never a floating-point comparison, so a NaN cannot stop the PLC | `ValueMismatch` |
 | Integers | By value | `ValueMismatch` |
 | Structs, arrays, enums, times | Size, then bytes; the message names the first differing byte | `TypeMismatch` for a size difference, else `ValueMismatch` |
 
-Where it beats `AssertEqual` is the message. TF1140 prints a struct as nothing and
-rounds an LREAL for display, so 0.1 + 0.2 and 0.3 print alike [A12, A13, A14].
+Where it beats `AssertEqual` is the message. TF1140 prints a struct or an array as
+nothing and rounds an LREAL for display, so 0.1 + 0.2 and 0.3 both print as 3.0e-1.
 `TestValueCompare` renders structs as bytes, and adds the bytes of two floats whose
 rendered texts match.
 
@@ -119,19 +116,21 @@ Assert(bCondition := FALSE, sMessage := TestErroredMessage(Reason := 'no EL7041 
 
 ## 7. Patterns
 
-**Observe, release, then assert.** A failed TF1140 assertion ends the test at once;
-the body is not called again [E04, E05], and `CleanUp` runs once with its result
-ignored [C01–C04]. So a test that holds hardware records what it needs, releases the
+**Observe, release, then assert.** After a failed TF1140 assertion the rest of that
+cycle's code still runs, but the body is not called again, and `CleanUp` runs once
+(after a pass, a failure or a timeout) with its return value ignored. So a test that holds hardware records what it needs, releases the
 hardware over as many scans as it takes, and only then asserts. A failure seen while
 holding is stored and reported after the release. `CleanUp` issues the stop for the
 case where TF1140's own timeout fires first.
 
 **Setup as steps, not preparations.** A TF1140 preparation that never succeeds hangs
-the run [P03]. Set up in the first steps of the test, and bound any wait with
+the run: the test's timeout does not apply to it. Set up in the first steps of the test, and bound any wait with
 `TestWait`.
 
 **Set your own starting point.** CI runs in restart mode, but Fast Mode and stayInRun
-keep a test's state between runs [S01]. Reset what the test uses at its first step.
+keep a test's state between runs. Reset what the test uses at its first step. In
+restart mode TwinCAT restarts before every test, so only `PERSISTENT` data carries
+from one test to the next.
 
 **Doubles implement the code's own interfaces**, and must be able to refuse. Inject
 the clock for timing logic; keep real-time waits for hardware.

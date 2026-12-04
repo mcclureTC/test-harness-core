@@ -9,7 +9,7 @@
 // Elementary types render as their value; strings are quoted. A float that is not
 // finite renders as NaN, Inf or -Inf, and never reaches LREAL_TO_FMTSTR. Anything else -
 // enums, structs, arrays, pointers - renders as hex bytes through TestValueBytes.
-// Not friendly, but true: TF1140 prints a struct as nothing at all [A12, A13].
+// Not friendly, but true: TF1140 prints a struct or an array as nothing at all.
 FUNCTION TestValueString : T_MaxString
 VAR_INPUT
 	Value : ANY;

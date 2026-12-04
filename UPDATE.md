@@ -26,7 +26,7 @@ git rm --pathspec-from-file=DELETED_FILES.txt
 3. Install the library (or keep the project reference), then build the Verifier. It now
    references `Tc3_PlcTestFramework`.
 4. Activate the Verifier with Autostart Boot Project on, connect the TcTestClient,
-   initialise and queue all. **Expect 12 tests, all passing** (11 when 0.1.0 was first delivered; the twelfth, `TEST_CompareFloatsBitForBit`, came from the stage-3 trial).
+   initialise and queue all. **Expect 12 tests, all passing** (11 when 0.1.0 was first delivered; the twelfth, `TEST_CompareFloatsBitForBit`, came from comparing floats with TF1140's `AssertEqual`).
 5. Save the library over `TestHarnessCore.library`, so the committed file is 0.1.0.
 
 ## 3. Commit

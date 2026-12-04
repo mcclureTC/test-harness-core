@@ -5,13 +5,18 @@
 { attribute 'Category' := 'TestHarnessCore/Trial/TK04 and TK05' }
 { attribute 'Owner'    := 'TestHarnessCore' }
 { attribute 'Timeout'  := 't#5s' }
-// TK04 and TK05: is the rig safe when a test fails or times out while holding an
-// output? The valve is GVL_TrialRig.Valve, run by MAIN every scan.
+// TK04 and TK05, a regression check: is a rig still left safe when a test fails or
+// times out while holding an output? Rerun it after upgrading TF1140; it runs with
+// the compiler define INCLUDE_TRIAL (see MAIN). The valve is GVL_TrialRig.Valve, a
+// simulation run by MAIN every scan.
 //
 // The wrong pattern, on purpose: it asserts with the valve still open. TF1140 stops
 // calling the body, so only CleanUp can close the valve. CleanUp records what it
 // found in GVL_TrialRig, including how many scans the valve stayed open after the
 // failure.
+//
+// With TF1140 2.0.6: fails on purpose; CleanUp ran once and the valve stayed open
+// 1 scan after the failure.
 FUNCTION_BLOCK TEST_FAILING_TK04_FailsWhileHolding EXTENDS FB_TestCaseBase
 VAR CONSTANT
 	StepOpen  : UDINT := 0;

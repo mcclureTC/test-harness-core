@@ -31,8 +31,10 @@ END_VAR]]></Declaration>
       <Declaration><![CDATA[// TRUE once Condition holds. FALSE while waiting, and from the call on which the
 // scans run out; HasExpired then says why.
 //
-// Cycles is the most calls to Poll allowed with Condition FALSE. Zero expires on
-// the first such call: a wait always has a bound.
+// The wait expires on the Cycles-th call with Condition FALSE: with Cycles := 10, a
+// condition that holds on the 11th call is too late, one that holds on the 10th is
+// not. Cycles 0 and 1 both expire on the first
+// such call: a wait always has a bound.
 METHOD Poll : BOOL
 VAR_INPUT
 	Condition : BOOL;

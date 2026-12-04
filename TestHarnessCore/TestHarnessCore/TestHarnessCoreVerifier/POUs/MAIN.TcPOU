@@ -5,11 +5,20 @@
 // FB_TestCaseBase adds each instance to the test controller, which calls the bodies
 // when the TcTestClient asks. 12 tests; keep this count in step with the README.
 //
-// The stage-3 trial is split across two compiler defines, so each run stays small
-// and TK01 runs on its own. Use one define at a time (see Trial/README.md):
-//   INCLUDE_TRIAL_TK01  the 27 TK01 tests alone, without the Verifier's 12
-//   INCLUDE_TRIAL       the Verifier's 12, plus TK02, TK04 and TK05 (7) and the rig
-// Tests named TEST_FAILING_ fail on purpose.
+// The tests under Trial are regression checks, kept from the trial that proved
+// TestHarnessCore against TF1140 2.0.6. They do not run by default. Rerun them after
+// upgrading TF1140, or after changing TestValueCompare or TestWait, and compare the
+// results with the ones recorded in each test:
+//   TK01        TestValueCompare gives the same verdict as TF1140's AssertEqual
+//   TK02        TestWait expires on exactly the right scan
+//   TK04, TK05  a test that fails or times out while holding an output releases it
+// Use one compiler define at a time:
+//   INCLUDE_TRIAL_TK01  the 27 TK01 tests alone, without the Verifier's 12:
+//                       expect 12 to pass and 15 to fail, with no 'DISAGREE'
+//   INCLUDE_TRIAL       the Verifier's 12, plus TK02, TK04 and TK05 (7) and the
+//                       simulated valve: expect 16 to pass and 3 to fail
+// Tests named TEST_FAILING_ fail on purpose. Run them with TcTestClientCli: the
+// TcTestClient GUI of 2.0.6 cannot read the INCLUDE_TRIAL test list.
 PROGRAM MAIN
 VAR
 {IF NOT defined (INCLUDE_TRIAL_TK01)}
@@ -59,7 +68,7 @@ VAR
 	FailingTK01StringAgainstWstring       : TEST_FAILING_TK01_StringAgainstWstring;
 	FailingTK01StructFieldDiffers         : TEST_FAILING_TK01_StructFieldDiffers;
 
-	// TK01 probes: the TF1140 verdict is the finding
+	// TK01 probes: cases where TF1140's rule is not obvious; the result is recorded in each
 	TK01ProbePaddedStructFromFunction     : TEST_TK01_Probe_PaddedStructFromFunction;
 	TK01ProbeEnumAgainstItsBaseType       : TEST_TK01_Probe_EnumAgainstItsBaseType;
 	TK01ProbeEnumsOfDifferentTypes        : TEST_TK01_Probe_EnumsOfDifferentTypes;

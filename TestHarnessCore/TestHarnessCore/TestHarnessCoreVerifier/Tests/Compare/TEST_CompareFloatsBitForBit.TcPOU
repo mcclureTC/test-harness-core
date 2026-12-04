@@ -5,8 +5,9 @@
 { attribute 'Category' := 'TestHarnessCore/Compare' }
 { attribute 'Owner'    := 'TestHarnessCore' }
 { attribute 'Timeout'  := 't#5s' }
-// The stage-3 trial found two differences from TF1140's AssertEqual [TK01]: 0.0
-// against -0.0 compared equal, and a NaN stopped the PLC with an FPU exception.
+// Comparing TestValueCompare with TF1140's AssertEqual found two differences in
+// 0.1.0: 0.0 against -0.0 compared equal, and a NaN stopped the PLC with an FPU
+// exception.
 // Floats now compare bit for bit, which matches TF1140 on both and never compares
 // a NaN in the FPU. This test would stop the PLC if that came back.
 FUNCTION_BLOCK TEST_CompareFloatsBitForBit EXTENDS FB_TestCaseBase

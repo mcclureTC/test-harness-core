@@ -5,7 +5,7 @@
 // Returns '' for a finite float and for anything that is not a float.
 //
 // Works on the bits with integer operations only. TwinCAT raises an FPU exception
-// on a comparison with NaN, which stops the PLC [TK01], so nothing that might hold
+// on a comparison with NaN, which stops the PLC, so nothing that might hold
 // a NaN may reach a floating-point comparison or LREAL_TO_FMTSTR before this says
 // it is finite.
 FUNCTION TestValueNonFiniteName : STRING(4)

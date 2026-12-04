@@ -5,14 +5,18 @@
 { attribute 'Category' := 'TestHarnessCore/Trial/TK02' }
 { attribute 'Owner'    := 'TestHarnessCore' }
 { attribute 'Timeout'  := 't#5s' }
-// TK02: TestWait inside a real multi-cycle TF1140 test, polled once per scan. The
-// signal rises after exactly 10 unmet polls. Cycles := N expires on the Nth unmet
-// poll, so 11 is the smallest bound that passes and 10 the largest that fails.
+// TK02, a regression check: does TestWait still expire on exactly the right scan
+// inside a real multi-cycle TF1140 test? Rerun it after upgrading TF1140 or changing
+// TestWait; it runs with the compiler define INCLUDE_TRIAL (see MAIN). The signal
+// rises after exactly 10 unmet polls. Cycles := N expires on the Nth unmet poll, so 11
+// is the smallest bound that passes and 10 the largest that fails.
 //
 // The wait is left expired at the end of every run. On the first run after
-// activation it starts clean. Run the tests again in Fast Mode without
-// reactivating: if instance state survives between runs [S01], this test fails with
-// 'state survived from the last run', which is why every wait needs Reset first.
+// activation it starts clean. Run the tests again in GUI Fast Mode without
+// reactivating: TF1140 keeps a test's variables between runs in Fast Mode and
+// stayInRun, so this test is expected to fail then with 'state survived from the
+// last run', which is why every wait needs Reset first. In restart mode (the CLI's
+// default) TwinCAT restarts before every test, so it always passes there.
 FUNCTION_BLOCK TEST_TK02_Probe_WaitStateOnRerun EXTENDS FB_TestCaseBase
 VAR
 	_Wait         : TestWait;

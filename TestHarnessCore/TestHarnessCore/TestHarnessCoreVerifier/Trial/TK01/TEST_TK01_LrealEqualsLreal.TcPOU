@@ -5,14 +5,20 @@
 { attribute 'Category' := 'TestHarnessCore/Trial/TK01 equal' }
 { attribute 'Owner'    := 'TestHarnessCore' }
 { attribute 'Timeout'  := 't#5s' }
-// TK01: does TestValueCompare give the same verdict as TF1140's AssertEqual?
-// The THC verdict decides which message AssertEqual carries, and the first verdict in
-// a cycle wins [E01], so the result reads directly:
-//   passes                         both found the values equal
-//   fails 'agree, unequal. THC: …'  both found them unequal (TF1140's own text leads)
-//   fails 'DISAGREE: …'             they disagree; the message says which way
+// TK01, a regression check: does TestValueCompare still give the same verdict as
+// TF1140's AssertEqual? Rerun it after upgrading TF1140 or changing TestValueCompare;
+// it runs with the compiler define INCLUDE_TRIAL_TK01 (see MAIN). Each test asks both
+// about one pair of values. THC's verdict decides which message AssertEqual carries,
+// and within one cycle TF1140 reports the first verdict recorded, so the result
+// reads directly:
+//   passes                          both found the values equal
+//   fails 'agree, unequal. THC: …'  both found them unequal (TF1140's own text follows)
+//   fails 'DISAGREE: …'             they disagree, and the message says which way
+// A DISAGREE means TestValueCompare and TF1140 have drifted apart.
 //
 // 0.5 is exact in binary.
+//
+// With TF1140 2.0.6 and TestHarnessCore 0.1.1: both equal, so the test passes.
 FUNCTION_BLOCK TEST_TK01_LrealEqualsLreal EXTENDS FB_TestCaseBase
 VAR
 	_Comparison : ST_CompareResult;
@@ -27,7 +33,8 @@ IF _Comparison.IsEqual THEN
 ELSE
 	AssertEqual(anyActual := _Actual, anyExpected := _Expected,
 	            sMessage := CONCAT('agree, unequal. THC: ', _Comparison.Diagnostic));
-	// Counts only if AssertEqual passed: a failure recorded above already won [E01].
+	// Counts only if AssertEqual passed: within one cycle, TF1140 reports the first
+	// verdict recorded, so a failure above has already won.
 	Assert(bCondition := FALSE,
 	       sMessage := CONCAT('DISAGREE: TF1140 found them equal. THC: ', _Comparison.Diagnostic));
 END_IF

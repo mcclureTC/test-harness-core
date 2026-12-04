@@ -3,26 +3,28 @@
   <POU Name="TestValueCompare" Id="{aa80efe3-93cc-4c02-966d-5aa99719d3aa}" SpecialFunc="None">
     <Declaration><![CDATA[// Compares any two values and says whether they match, and if not, why - with
 // both values rendered in full, where TF1140 prints a struct as nothing and rounds
-// an LREAL until two different values look the same [A12, A13, A14].
+// an LREAL until two different values look the same.
 //
 // Pure: no state and no verdict. The test hands the result to TF1140:
 //
 //     Comparison := TestValueCompare(Expected := ExpectedResult, Actual := ActualResult);
 //     Assert(bCondition := Comparison.IsEqual, sMessage := Comparison.Diagnostic);
 //
-// 0.1.0 uses TF1140's rules for what EQUAL means, so moving a check between this
-// function and TF1140's AssertEqual never changes the verdict:
+// It uses TF1140's rules for what EQUAL means, so moving a check between this
+// function and TF1140's AssertEqual never changes the verdict. That was checked
+// against TF1140 2.0.6 over 27 pairs of values; the Verifier's TK01 tests rerun the
+// check after an upgrade.
 //
 //   types     must match first. INT#5 against DINT#5 is a type mismatch, as it is
-//             in TF1140 [A10]. (0.0.x compared numerics by value across widths.)
+//             in TF1140. (0.0.x compared numerics by value across widths.)
 //
 //   strings   compared by CONTENT; declared capacity is ignored, so STRING(20) and
-//             STRING(80) holding 'homed' are equal [A11]. WSTRING is converted,
+//             STRING(80) holding 'homed' are equal. WSTRING is converted,
 //             never read as bytes into a STRING, which ends at the first character.
 //
 //   floats    REAL and LREAL compare bit for bit, as TF1140 does: no hidden epsilon.
 //             That is exact equality, except that 0.0 and -0.0 differ and a NaN
-//             equals an identical NaN [TK01]. No floating-point comparison is made,
+//             equals an identical NaN. No floating-point comparison is made,
 //             so a NaN cannot raise the FPU exception that stops the PLC. For a
 //             tolerance use TF1140's AssertAbsEqual or AssertRelEqual. When two
 //             floats render alike, the message adds their bytes.

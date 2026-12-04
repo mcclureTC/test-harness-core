@@ -5,7 +5,7 @@
 { attribute 'Category' := 'TestHarnessCore/Compare' }
 { attribute 'Owner'    := 'TestHarnessCore' }
 { attribute 'Timeout'  := 't#5s' }
-// Strings compare by CONTENT; declared capacity is not part of the value [A11].
+// Strings compare by CONTENT; declared capacity is not part of the value.
 // The WSTRING case matters most: read as a STRING, a WSTRING ends at its second
 // byte, so two different WSTRINGs would compare equal.
 FUNCTION_BLOCK TEST_CompareTextByContent EXTENDS FB_TestCaseBase
