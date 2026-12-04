@@ -1,6 +1,6 @@
 # Implementation Guide
 
-How to use TestHarnessCore 0.1.0 in TF1140 tests.
+How to use TestHarnessCore 0.1.1 in TF1140 tests.
 
 - [1. Setting up](#1-setting-up)
 - [2. Conventions](#2-conventions)

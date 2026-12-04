@@ -10,7 +10,7 @@ own assertions, steps and `Succeed()`, and is run by the TcTestClient or
 `TcTestClientCli.exe`. TestHarnessCore returns values that the test passes to
 TF1140's `Assert`. It holds no reference to the test and references no TF1140 type.
 
-Version 0.1.0. Requires TwinCAT 3.1 build 4026 or later; tests also need TF1140
+Version 0.1.1. Requires TwinCAT 3.1 build 4026 or later; tests also need TF1140
 (tested against 2.0.6).
 
 ---
@@ -100,7 +100,7 @@ it, and run it from the TcTestClient; all 12 should pass.
 
 ## Coming from 0.0.x
 
-0.1.0 is a breaking release. TF1140 now does what THC's runner did, so the runner,
+0.1.0 was a breaking release. TF1140 now does what THC's runner did, so the runner,
 suites, registry, run, reporters and their interfaces are gone. What is left is
 listed above. See the [changelog](CHANGELOG.md) for everything removed and for the
 one rule that changed: `TestValueCompare` now treats different types as a mismatch,

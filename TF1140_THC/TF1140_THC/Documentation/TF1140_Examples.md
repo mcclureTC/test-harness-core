@@ -46,7 +46,7 @@ out for CI.
 |---|---|
 | Tc3_PlcTestFramework (TF1140) | FB_TestCaseBase, FB_TestCaseBasePrep, FB_TestPrepBase, F_CallTestController, all assertions. Licence TF1140: 7-day trial for local runs, full licence for pipelines. |
 | ExampleLib (this repo) | The code under test, referenced as a project. |
-| TestHarnessCore 0.1.0 | TestWait and TestBufferCompare in the two TEST_ tests. Install the library (or add its project to the solution) before building. |
+| TestHarnessCore 0.1.1 | TestWait and TestBufferCompare in the two TEST_ tests. Install the library (or add its project to the solution) before building. |
 | Tc2_Standard | TON in TonDebouncer and TEST_TonDebouncer_RealTime. |
 | Tc2_System | T_MaxString, MEMSET. |
 | Tc3_Module | Added by default. |
