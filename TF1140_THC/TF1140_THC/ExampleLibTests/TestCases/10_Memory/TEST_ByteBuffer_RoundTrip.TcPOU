@@ -1,0 +1,63 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_ByteBuffer_RoundTrip" Id="{f1d569c9-3383-4eea-93cc-4b89404988f1}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'ByteBuffer allocate, use and release' }
+{ attribute 'Category' := 'ExampleLib/10 Memory' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_ByteBuffer_RoundTrip EXTENDS FB_TestCaseBase
+VAR
+    Buffer         : ByteBuffer;
+    Allocated      : BOOL;
+    Written        : BOOL;
+    ActualByte     : BYTE;
+    ExpectedByte   : BYTE;
+    ExpectedRecord : ARRAY[0..3] OF BYTE := [16#DE, 16#AD, 16#BE, 16#EF];
+    RecordStart    : POINTER TO BYTE;
+    Comparison     : ST_CompareResult;     // TestHarnessCore
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Buffer.Release();   // in case an earlier, aborted run left memory behind
+
+Allocated := Buffer.Allocate(RequestedSize := 64);
+AssertTrue(bCondition := Allocated, sMessage := 'Allocation of 64 bytes');
+AssertIsNotNull(pValue := Buffer.Address, sMessage := 'An allocated buffer has an address');
+
+Buffer.WriteByte(Position := 10, Data := 16#A5);
+ActualByte := Buffer.ReadByte(Position := 10);
+ExpectedByte := 16#A5;
+AssertEqual(anyActual := ActualByte, anyExpected := ExpectedByte, sMessage := 'Read back what was written');
+
+// A whole record at once. TF1140 has no byte comparison; TestBufferCompare names
+// the first byte that differs.
+Buffer.WriteByte(Position := 20, Data := 16#DE);
+Buffer.WriteByte(Position := 21, Data := 16#AD);
+Buffer.WriteByte(Position := 22, Data := 16#BE);
+Buffer.WriteByte(Position := 23, Data := 16#EF);
+RecordStart := Buffer.Address + 20;
+// Guard the read anyway: a failed assertion does not stop the code after it in
+// this cycle.
+IF Buffer.Address <> 0 THEN
+    Comparison := TestBufferCompare(Expected := ADR(ExpectedRecord), ExpectedLength := SIZEOF(ExpectedRecord),
+                                    Actual := RecordStart, ActualLength := SIZEOF(ExpectedRecord));
+    Assert(bCondition := Comparison.IsEqual, sMessage := CONCAT('The record at 20 reads back: ', Comparison.Diagnostic));
+END_IF
+
+Written := Buffer.WriteByte(Position := 64, Data := 1);
+AssertFalse(bCondition := Written, sMessage := 'Writing past the end must be refused');
+
+Buffer.Release();
+AssertIsNull(pValue := Buffer.Address, sMessage := 'Address cleared after Release()');
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{4f4ef30e-7d4f-42bb-926e-43ab331d4855}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Release even when an assertion ended the test early, so the memory check
+// after this run sees no leak.
+Buffer.Release();
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

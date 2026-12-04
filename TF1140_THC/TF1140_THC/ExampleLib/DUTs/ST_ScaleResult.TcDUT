@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <DUT Name="ST_ScaleResult" Id="{0d83520f-c96d-43aa-bab5-374ba244da49}">
+    <Declaration><![CDATA[// Result of ScaleRaw. Value is only meaningful when IsValid is TRUE.
+TYPE ST_ScaleResult :
+STRUCT
+    Value     : LREAL;  // scaled engineering value
+    IsValid   : BOOL;   // FALSE when the configuration has a zero raw span
+    IsClamped : BOOL;   // TRUE when the raw value was outside the configured range
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -7,9 +7,7 @@
 
 // Split out so the rule lives in one place: 'is this a string' is asked by the
 
-// comparison, by the formatter, and eventually by the reporters when they decide
-
-// whether a value needs quoting.
+// comparison and by the formatter, which quotes text.
 FUNCTION TestValueIsText : BOOL
 VAR_INPUT
 	Value : ANY;

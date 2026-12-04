@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="E_TrialShade" Id="{c6c55061-37c7-4fc8-a5f9-1418954b276e}">
+    <Declaration><![CDATA[// A second enum with the same base type and values as E_PureColour, so TK01 can
+// compare members of two different enum types that hold the same number.
+{attribute 'qualified_only'}
+TYPE E_TrialShade : (
+		Dark  := 0,
+		Light := 1
+	) DINT;
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="LevelSwitch" Id="{d5fc4561-f140-4ce4-a594-7d7b20c12669}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK LevelSwitch
+VAR
+    _OnLevel  : LREAL;
+    _OffLevel : LREAL;
+    _IsOn     : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+    LevelSwitch
+
+    A two-point (hysteresis) switch. Turns on when the level reaches OnLevel and
+    stays on until the level falls to OffLevel or below. Between the two levels it
+    keeps its previous state, which stops it chattering around a single set point.
+*)
+]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{f68b0f51-2da7-4e70-af57-f2a74a82055c}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    OnLevel      : LREAL;   // switch on at or above this level
+    OffLevel     : LREAL;   // switch off at or below this level
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_OnLevel := OnLevel;
+_OffLevel := OffLevel;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{1e618675-5756-4939-96a0-d221912bfe76}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic : BOOL
+VAR_INPUT
+    Level : LREAL;  // the measured level this cycle
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Level >= _OnLevel THEN
+    _IsOn := TRUE;
+ELSIF Level <= _OffLevel THEN
+    _IsOn := FALSE;
+END_IF
+CyclicLogic := _IsOn;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{dab68520-c0a6-4685-bc20-3a43ca2b53cf}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsOn := FALSE;
+Reset := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsOn" Id="{07e911cc-1611-46c1-bede-e469ee5a9f65}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsOn : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{4e8e963e-92f5-4260-8392-d0de7ec39e3d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsOn := _IsOn;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

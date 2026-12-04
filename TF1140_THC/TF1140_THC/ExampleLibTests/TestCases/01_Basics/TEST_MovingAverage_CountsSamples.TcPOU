@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_MovingAverage_CountsSamples" Id="{e58bee83-4526-40b0-8747-6b5ddb1b5629}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'MovingAverage counts samples' }
+{ attribute 'Category' := 'ExampleLib/01 Basics' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_MovingAverage_CountsSamples EXTENDS FB_TestCaseBase
+VAR
+    Average       : MovingAverage;
+    ActualCount   : UDINT;
+    ExpectedCount : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange: start from a known state. A test instance keeps its values between runs
+// unless the runtime restarts, so never rely on initial values alone.
+Average.Reset();
+
+// Act
+Average.AddSample(Sample := 10.0);
+Average.AddSample(Sample := 20.0);
+Average.AddSample(Sample := 30.0);
+
+// Assert: AssertEqual takes ANY, so actual and expected go through typed variables.
+ActualCount := Average.Count;
+ExpectedCount := 3;
+AssertEqual(anyActual := ActualCount, anyExpected := ExpectedCount,
+            sMessage := 'Count after three samples');
+
+// Ends the test case. A failed assertion above wins over this call.
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{e5f2bcbd-9096-4851-85ca-df52293ce7d1}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Required for Fast Mode. Nothing to release here.
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

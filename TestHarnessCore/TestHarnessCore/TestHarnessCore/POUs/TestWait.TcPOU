@@ -1,0 +1,106 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TestWait" Id="{9c454057-1356-4e29-8af5-901ec29e5505}" SpecialFunc="None">
+    <Declaration><![CDATA[// Waits for a condition for at most a number of scans, and names the step when the
+// scans run out: 'Homing: timed out after 500 cycles'.
+//
+// Scans, not wall time, because a scan count gives the same answer on every run;
+// TF1140's Timeout attribute stays as the backstop and should be set above the
+// longest wait. Call Poll once per scan, from the step that is waiting:
+//
+//     IF _HomingWait.Poll(Condition := _Axis.IsHomed, Cycles := 500, StepLabel := 'Homing') THEN
+//         IncStep();
+//     ELSIF _HomingWait.HasExpired THEN
+//         _FailureMessage := _HomingWait.Message;   // report it after releasing what is held
+//         IncStep();
+//     END_IF
+//
+// Reset before each new wait. One instance per wait keeps the messages apart.
+FUNCTION_BLOCK TestWait
+VAR
+	_ElapsedCycles : UDINT;
+	_HasExpired    : BOOL;
+	_Message       : T_MaxString;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+	No cyclic body. Poll is called by the test while it waits, and only then.
+*)]]></ST>
+    </Implementation>
+    <Method Name="Poll" Id="{45b17d42-80b2-4bef-bd2c-c0b9796abac2}">
+      <Declaration><![CDATA[// TRUE once Condition holds. FALSE while waiting, and from the call on which the
+// scans run out; HasExpired then says why.
+//
+// The wait expires on the Cycles-th call with Condition FALSE: with Cycles := 10, a
+// condition that holds on the 11th call is too late, one that holds on the 10th is
+// not. Cycles 0 and 1 both expire on the first
+// such call: a wait always has a bound.
+METHOD Poll : BOOL
+VAR_INPUT
+	Condition : BOOL;
+	Cycles    : UDINT;
+	StepLabel : T_MaxString;   // what is being waited for; leads the message
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _HasExpired THEN
+	Poll := FALSE;
+	RETURN;
+END_IF
+
+IF Condition THEN
+	Poll := TRUE;
+	RETURN;
+END_IF
+
+_ElapsedCycles := _ElapsedCycles + 1;
+IF _ElapsedCycles >= Cycles THEN
+	_HasExpired := TRUE;
+	_Message    := TestTimeoutDiagnostic(StepLabel := StepLabel, Cycles := Cycles, Timeout := T#0S, ByCycles := TRUE);
+END_IF
+Poll := FALSE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{18329971-35b6-4099-8484-5ee362149698}">
+      <Declaration><![CDATA[// Start a new wait: clears the count, the expiry and the message.
+METHOD Reset]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_ElapsedCycles := 0;
+_HasExpired    := FALSE;
+_Message       := '';]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="ElapsedCycles" Id="{5f0d72a0-c8ee-4102-b07a-3119e9801c53}">
+      <Declaration><![CDATA[// Calls to Poll so far with Condition FALSE.
+PROPERTY ElapsedCycles : UDINT]]></Declaration>
+      <Get Name="Get" Id="{b858ab93-2945-4dfb-8ef4-8f0542fd5f34}">
+        <Declaration><![CDATA[VAR
+END_VAR]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ElapsedCycles := _ElapsedCycles;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasExpired" Id="{c2bf9113-1f59-4fd2-9768-52e1a3ad6a02}">
+      <Declaration><![CDATA[// TRUE once the scans ran out before Condition held. Stays TRUE until Reset.
+PROPERTY HasExpired : BOOL]]></Declaration>
+      <Get Name="Get" Id="{b19b94e1-b09b-40f2-bc94-4529cc876466}">
+        <Declaration><![CDATA[VAR
+END_VAR]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasExpired := _HasExpired;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Message" Id="{4d5355e3-0050-4542-a4d4-d69b9b684aaa}">
+      <Declaration><![CDATA[// Why the wait expired, naming the step. Empty until it does.
+PROPERTY Message : T_MaxString]]></Declaration>
+      <Get Name="Get" Id="{438d9619-ba9b-4116-9fd9-26e478b580a2}">
+        <Declaration><![CDATA[VAR
+END_VAR]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Message := _Message;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

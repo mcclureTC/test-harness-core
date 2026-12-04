@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_FAILING_ByteBuffer_Leak" Id="{e12601b0-b0d0-443b-8d94-9cd9503fe5c0}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'Failing: memory leak (passes every check)' }
+{ attribute 'Category' := 'ExampleLib/99 Failing tests' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_FAILING_ByteBuffer_Leak EXTENDS FB_TestCaseBase
+VAR
+    Buffer : ByteBuffer;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Every assertion passes, yet 1 kB allocated with __NEW is never returned.
+// On TF1140 2.0.6 this test also passes --mode checkMemory (0 bytes reported), and
+// --mode checkMemoryAllHeaps reports a similar small loss for every passing test, so
+// neither mode singles it out. TwinCAT itself reports the leak when the runtime stops:
+// "PLC instance ... did not free dynamically allocated memory block ... of size 1024"
+// in the Error List / Windows event log. The defence is a CleanUp() that always
+// releases (see TEST_ByteBuffer_RoundTrip), not a memory check.
+Buffer.Allocate(RequestedSize := 1024);
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{df888fc1-0a97-41d1-b67c-f3ffd578cd7f}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Deliberately does NOT call Buffer.Release().
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Demo_NeverFinishes" Id="{93630184-bd51-406c-b5bd-7d07190b99fd}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'DEMO never finishes (times out on purpose)' }
+{ attribute 'Category' := 'ExampleLib/99 Demos' }
+{ attribute 'Owner'    := 'Demos' }
+{ attribute 'Timeout'  := 't#2s' }
+FUNCTION_BLOCK Demo_NeverFinishes EXTENDS FB_TestCaseBase
+VAR
+    Cycles : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// The most common beginner mistake: no Succeed(). The body is called every cycle
+// until the 2 s Timeout attribute marks the test failed.
+Cycles := Cycles + 1;
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{c4a6caa2-6274-442b-8004-921c65c99b73}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Cycles := 0;
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

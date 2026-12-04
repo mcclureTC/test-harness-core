@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<TcSmItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2012/07/TcSmProject" TcSmVersion="1.0" TcVersion="3.1.4026.28" ClassName="CNestedPlcProjDef">
+	<Project GUID="{51A822D1-CF17-4CEE-9436-4367778A3A17}" Name="ExampleLib" PrjFilePath="..\..\ExampleLib\ExampleLib.plcproj" TmcFilePath="..\..\ExampleLib\ExampleLib.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
+		<Instance File="ExampleLib Instance.xti"/>
+	</Project>
+</TcSmItem>

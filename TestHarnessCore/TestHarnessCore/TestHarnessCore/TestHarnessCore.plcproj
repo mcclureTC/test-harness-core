@@ -9,7 +9,7 @@
     <WriteProductVersion>true</WriteProductVersion>
     <GenerateTpy>false</GenerateTpy>
     <Name>TestHarnessCore</Name>
-    <ProgramVersion>3.1.4026.24</ProgramVersion>
+    <ProgramVersion>3.1.4026.28</ProgramVersion>
     <Application>{9714214b-3e2d-47c9-8da3-7c2fd6c0f2e1}</Application>
     <TypeSystem>{ace04962-4e19-43a6-99b3-7e4a624a7c3d}</TypeSystem>
     <Implicit_Task_Info>{2d9effeb-5f28-4d17-98cc-c3453016a6b2}</Implicit_Task_Info>
@@ -21,26 +21,11 @@
     <Company>None</Company>
     <Released>false</Released>
     <Title>TestHarnessCore</Title>
-    <ProjectVersion>0.0.11</ProjectVersion>
+    <ProjectVersion>0.1.1</ProjectVersion>
     <VirtualLibrary>true</VirtualLibrary>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="DUTs\E_FailureKind.TcDUT">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="DUTs\E_PhaseOutcome.TcDUT">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="DUTs\E_RegistrationFault.TcDUT">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="DUTs\E_RunOutcome.TcDUT">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="DUTs\E_RunPhase.TcDUT">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="DUTs\E_TestStatus.TcDUT">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="DUTs\ST_CompareResult.TcDUT">
@@ -49,136 +34,28 @@
     <Compile Include="DUTs\ST_NumericValue.TcDUT">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="DUTs\ST_TestBudget.TcDUT">
+    <Compile Include="POUs\TestBufferCompare.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="DUTs\ST_TestBudgets.TcDUT">
+    <Compile Include="POUs\TestErroredMessage.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="DUTs\ST_TestRunStatus.TcDUT">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="DUTs\ST_TestSlot.TcDUT">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestCyclic.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_Labelled.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_Test.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestAssertions.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestConfiguration.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestDefaults.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestDetailSink.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestExecution.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestJournalSet.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestLocation.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestOutcome.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestRegistrar.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestReporter.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestReRun.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestRegistration.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestRoster.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestRunRegistration.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestRunStatus.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestSetup.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestSuite.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestTeardown.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_TestTiming.TcIO">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Parameters\TestHarnessParameter.TcGVL">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\TestArbiter.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\TestDeadline.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\TestEventReporter.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\TestJournal.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\TestJUnitReporter.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\TestLogReporter.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\TestRegistry.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\TestReporterFanout.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\TestRun.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\TestRunner.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\TestRunTally.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\TestStopwatch.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\TestSuite.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\TestSummaryLine.TcPOU">
+    <Compile Include="POUs\TestSkippedMessage.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\TestTimeoutDiagnostic.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\TestTypeName.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\TestValueAsLReal.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\TestValueBrief.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\TestValueBytes.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\TestValueCompare.TcPOU">
@@ -190,10 +67,13 @@
     <Compile Include="POUs\TestValueIsText.TcPOU">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="POUs\TestValueNonFiniteName.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="POUs\TestValueString.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\TestVerdict.TcPOU">
+    <Compile Include="POUs\TestWait.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="Project Information\F_GetCompany.TcPOU">
@@ -215,11 +95,9 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="DUTs" />
     <Folder Include="Documentation" />
-    <Folder Include="Interfaces" />
+    <Folder Include="DUTs" />
     <Folder Include="POUs" />
-    <Folder Include="Parameters" />
     <Folder Include="Project Information" />
     <Folder Include="Version" />
   </ItemGroup>
@@ -235,14 +113,6 @@
     <PlaceholderReference Include="Tc2_Utilities">
       <DefaultResolution>Tc2_Utilities, * (Beckhoff Automation GmbH)</DefaultResolution>
       <Namespace>Tc2_Utilities</Namespace>
-    </PlaceholderReference>
-    <PlaceholderReference Include="Tc3_EventLogger">
-      <DefaultResolution>Tc3_EventLogger, * (Beckhoff Automation GmbH)</DefaultResolution>
-      <Namespace>Tc3_EventLogger</Namespace>
-    </PlaceholderReference>
-    <PlaceholderReference Include="Tc3_JsonXml">
-      <DefaultResolution>Tc3_JsonXml, * (Beckhoff Automation GmbH)</DefaultResolution>
-      <Namespace>Tc3_JsonXml</Namespace>
     </PlaceholderReference>
     <PlaceholderReference Include="Tc3_Module">
       <DefaultResolution>Tc3_Module, * (Beckhoff Automation GmbH)</DefaultResolution>
@@ -260,9 +130,6 @@
     <Content Include="Documentation\ReadMe.md">
       <SubType>Content</SubType>
     </Content>
-    <None Include="ExternalTypes.tmc">
-      <SubType>Content</SubType>
-    </None>
   </ItemGroup>
   <ProjectExtensions>
     <PlcProjectOptions>

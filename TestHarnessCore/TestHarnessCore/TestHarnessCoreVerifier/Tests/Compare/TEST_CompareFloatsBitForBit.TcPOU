@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_CompareFloatsBitForBit" Id="{6304b0d9-201c-4220-b29d-6b4169a6187e}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TestValueCompare compares floats bit for bit, as TF1140 does' }
+{ attribute 'Category' := 'TestHarnessCore/Compare' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// Comparing TestValueCompare with TF1140's AssertEqual found two differences in
+// 0.1.0: 0.0 against -0.0 compared equal, and a NaN stopped the PLC with an FPU
+// exception.
+// Floats now compare bit for bit, which matches TF1140 on both and never compares
+// a NaN in the FPU. This test would stop the PLC if that came back.
+FUNCTION_BLOCK TEST_CompareFloatsBitForBit EXTENDS FB_TestCaseBase
+VAR
+	_Comparison       : ST_CompareResult;
+	_PositiveZero     : LREAL := 0.0;
+	_NegativeZero     : LREAL;
+	_NanA             : LREAL;
+	_NanB             : LREAL;
+	_One              : LREAL := 1.0;
+	_PlusInfinity     : LREAL;
+	_MinusInfinity    : LREAL;
+	_RealNan          : REAL;
+	_Rendered         : T_MaxString;
+	_ExpectedText     : T_MaxString;
+	_NegativeZeroBits : LWORD := 16#8000000000000000;
+	_NanBits          : LWORD := 16#7FF8000000000000;
+	_PlusInfBits      : LWORD := 16#7FF0000000000000;
+	_MinusInfBits     : LWORD := 16#FFF0000000000000;
+	_RealNanBits      : DWORD := 16#7FC00000;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Special values cannot be written as literals; set their bits.
+MEMCPY(destAddr := ADR(_NegativeZero), srcAddr := ADR(_NegativeZeroBits), n := SIZEOF(_NegativeZero));
+MEMCPY(destAddr := ADR(_NanA), srcAddr := ADR(_NanBits), n := SIZEOF(_NanA));
+MEMCPY(destAddr := ADR(_NanB), srcAddr := ADR(_NanBits), n := SIZEOF(_NanB));
+MEMCPY(destAddr := ADR(_PlusInfinity), srcAddr := ADR(_PlusInfBits), n := SIZEOF(_PlusInfinity));
+MEMCPY(destAddr := ADR(_MinusInfinity), srcAddr := ADR(_MinusInfBits), n := SIZEOF(_MinusInfinity));
+MEMCPY(destAddr := ADR(_RealNan), srcAddr := ADR(_RealNanBits), n := SIZEOF(_RealNan));
+
+// --- zero and minus zero: different bits, so unequal, as in TF1140 ----------
+_Comparison := TestValueCompare(Expected := _PositiveZero, Actual := _NegativeZero);
+AssertFalse(bCondition := _Comparison.IsEqual, sMessage := '0.0 and -0.0 are unequal, as TF1140 finds them');
+AssertTrue(bCondition := _Comparison.Kind = E_FailureKind.ValueMismatch, sMessage := 'and that is a value mismatch');
+
+// --- NaN: equal to an identical NaN, unequal to a number, and no exception ----
+_Comparison := TestValueCompare(Expected := _NanA, Actual := _NanB);
+AssertTrue(bCondition := _Comparison.IsEqual, sMessage := 'a NaN equals an identical NaN');
+_Comparison := TestValueCompare(Expected := _One, Actual := _NanA);
+AssertFalse(bCondition := _Comparison.IsEqual, sMessage := 'a NaN does not equal 1.0');
+AssertTrue(bCondition := FIND(_Comparison.Diagnostic, 'NaN') > 0, sMessage := 'and the message names the NaN');
+AssertTrue(bCondition := FIND(_Comparison.Diagnostic, 'AssertAbsEqual') = 0,
+           sMessage := 'and offers no tolerance hint, which would compare a NaN');
+
+// --- infinities ------------------------------------------------------------------
+_Comparison := TestValueCompare(Expected := _PlusInfinity, Actual := _MinusInfinity);
+AssertFalse(bCondition := _Comparison.IsEqual, sMessage := 'Inf does not equal -Inf');
+AssertTrue(bCondition := FIND(_Comparison.Diagnostic, 'expected Inf, actual -Inf') > 0,
+           sMessage := 'and the message names both');
+
+// --- rendering, without LREAL_TO_FMTSTR ever seeing a NaN ---------------------------
+_Rendered     := TestValueString(Value := _RealNan);
+_ExpectedText := 'NaN';
+AssertEqual(anyActual := _Rendered, anyExpected := _ExpectedText, sMessage := 'a REAL NaN renders as NaN');
+_Rendered     := TestValueNonFiniteName(Value := _One);
+_ExpectedText := '';
+AssertEqual(anyActual := _Rendered, anyExpected := _ExpectedText, sMessage := 'a finite float has no special name');
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{c416a716-b388-4e4d-b136-e25275856f1a}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

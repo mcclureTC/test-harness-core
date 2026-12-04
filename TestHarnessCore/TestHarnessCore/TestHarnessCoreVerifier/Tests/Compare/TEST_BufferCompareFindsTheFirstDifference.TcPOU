@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_BufferCompareFindsTheFirstDifference" Id="{16e92460-9c1a-4831-b0d6-303039f5ba0e}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TestBufferCompare checks length first, then names the first differing byte' }
+{ attribute 'Category' := 'TestHarnessCore/Compare' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// TF1140 has no byte comparison. TestBufferCompare checks the lengths first, so a
+// size difference is reported as one, then names the first differing byte. A null
+// pointer is Environment: nothing was compared.
+FUNCTION_BLOCK TEST_BufferCompareFindsTheFirstDifference EXTENDS FB_TestCaseBase
+VAR
+	_Comparison : ST_CompareResult;
+	_FrameA     : ARRAY[0..5] OF BYTE := [16#01, 16#02, 16#03, 16#04, 16#05, 16#06];
+	_FrameB     : ARRAY[0..5] OF BYTE := [16#01, 16#02, 16#03, 16#04, 16#05, 16#06];
+	_FrameC     : ARRAY[0..5] OF BYTE := [16#01, 16#02, 16#03, 16#FF, 16#05, 16#06];
+	_FrameD     : ARRAY[0..5] OF BYTE := [16#01, 16#02, 16#03, 16#04, 16#05, 16#EE];
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[_Comparison := TestBufferCompare(Expected := ADR(_FrameA), ExpectedLength := SIZEOF(_FrameA),
+                                 Actual := ADR(_FrameB), ActualLength := SIZEOF(_FrameB));
+AssertTrue(bCondition := _Comparison.IsEqual, sMessage := 'identical regions are equal');
+
+_Comparison := TestBufferCompare(Expected := ADR(_FrameA), ExpectedLength := SIZEOF(_FrameA),
+                                 Actual := ADR(_FrameC), ActualLength := SIZEOF(_FrameC));
+AssertFalse(bCondition := _Comparison.IsEqual, sMessage := 'a differing byte makes them unequal');
+AssertTrue(bCondition := FIND(_Comparison.Diagnostic, 'differs at byte 3') > 0, sMessage := 'the message names the offset');
+AssertTrue(bCondition := FIND(_Comparison.Diagnostic, '16#FF') > 0, sMessage := 'and the actual byte');
+
+// The last byte is compared too (fault injection M06 showed no test covered it).
+_Comparison := TestBufferCompare(Expected := ADR(_FrameA), ExpectedLength := SIZEOF(_FrameA),
+                                 Actual := ADR(_FrameD), ActualLength := SIZEOF(_FrameD));
+AssertFalse(bCondition := _Comparison.IsEqual, sMessage := 'a difference in the last byte makes them unequal');
+AssertTrue(bCondition := FIND(_Comparison.Diagnostic, 'differs at byte 5') > 0, sMessage := 'and the message names it');
+
+_Comparison := TestBufferCompare(Expected := ADR(_FrameA), ExpectedLength := 6,
+                                 Actual := ADR(_FrameB), ActualLength := 5);
+AssertTrue(bCondition := _Comparison.Kind = E_FailureKind.SizeMismatch, sMessage := 'different lengths are a size mismatch');
+
+_Comparison := TestBufferCompare(Expected := ADR(_FrameA), ExpectedLength := 6,
+                                 Actual := 0, ActualLength := 6);
+AssertTrue(bCondition := _Comparison.Kind = E_FailureKind.Environment, sMessage := 'a null pointer is Environment, not a value difference');
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{afc3349d-2538-436e-96a3-dbf37ebfe9d3}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

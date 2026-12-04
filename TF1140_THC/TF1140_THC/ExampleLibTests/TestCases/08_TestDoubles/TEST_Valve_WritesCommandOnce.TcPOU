@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_Valve_WritesCommandOnce" Id="{4cd4f30b-9ce1-4b23-88b5-cad4f25e2e9b}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'Valve writes the solenoid once per move' }
+{ attribute 'Category' := 'ExampleLib/08 Test doubles' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_Valve_WritesCommandOnce EXTENDS FB_TestCaseBase
+VAR
+    Clock          : FakeClock;
+    OpenFeedback   : FakeDigitalInput;
+    ClosedFeedback : FakeDigitalInput;
+    Command        : SpyDigitalOutput;
+    Valve          : ValveController(Name := 'V1', Command := Command, OpenFeedback := OpenFeedback,
+                                     ClosedFeedback := ClosedFeedback, Clock := Clock, TravelTimeout := T#2S);
+    ActualWrites   : UDINT;
+    ExpectedWrites : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// An interaction test: not "what state is it in" but "how did it use its collaborator".
+Clock.SetNow(Value := T#0S);
+OpenFeedback.SetValue(NewValue := FALSE);
+ClosedFeedback.SetValue(NewValue := TRUE);
+Valve.Reset();
+Valve.CyclicLogic();
+Command.ResetSpy();
+
+Valve.Open();
+Valve.Open();           // a repeated request while already opening
+Valve.CyclicLogic();
+
+ActualWrites := Command.WriteCount;
+ExpectedWrites := 1;
+AssertEqual(anyActual := ActualWrites, anyExpected := ExpectedWrites,
+            sMessage := 'A repeated Open() must not write the output again');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{9db23cb6-2f1c-48a7-a986-8722ed675ff8}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

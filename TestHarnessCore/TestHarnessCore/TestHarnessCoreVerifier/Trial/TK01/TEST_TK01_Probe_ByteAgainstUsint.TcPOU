@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_TK01_Probe_ByteAgainstUsint" Id="{574394f1-0660-4884-ad32-56bd68090be0}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TK01 probe: BYTE 5 against USINT 5' }
+{ attribute 'Category' := 'TestHarnessCore/Trial/TK01 probes' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// TK01, a regression check: does TestValueCompare still give the same verdict as
+// TF1140's AssertEqual? Rerun it after upgrading TF1140 or changing TestValueCompare;
+// it runs with the compiler define INCLUDE_TRIAL_TK01 (see MAIN). Each test asks both
+// about one pair of values. THC's verdict decides which message AssertEqual carries,
+// and within one cycle TF1140 reports the first verdict recorded, so the result
+// reads directly:
+//   passes                          both found the values equal
+//   fails 'agree, unequal. THC: …'  both found them unequal (TF1140's own text follows)
+//   fails 'DISAGREE: …'             they disagree, and the message says which way
+// A DISAGREE means TestValueCompare and TF1140 have drifted apart.
+//
+// Same width, same value, different types: a bit string against an integer.
+//
+// With TF1140 2.0.6 and TestHarnessCore 0.1.1: both report a type mismatch, so the
+// test fails with 'agree, unequal.'.
+FUNCTION_BLOCK TEST_TK01_Probe_ByteAgainstUsint EXTENDS FB_TestCaseBase
+VAR
+	_Comparison : ST_CompareResult;
+	_Expected   : BYTE := 5;
+	_Actual     : USINT := 5;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[_Comparison := TestValueCompare(Expected := _Expected, Actual := _Actual);
+IF _Comparison.IsEqual THEN
+	AssertEqual(anyActual := _Actual, anyExpected := _Expected,
+	            sMessage := 'DISAGREE: THC found them equal');
+ELSE
+	AssertEqual(anyActual := _Actual, anyExpected := _Expected,
+	            sMessage := CONCAT('agree, unequal. THC: ', _Comparison.Diagnostic));
+	// Counts only if AssertEqual passed: within one cycle, TF1140 reports the first
+	// verdict recorded, so a failure above has already won.
+	Assert(bCondition := FALSE,
+	       sMessage := CONCAT('DISAGREE: TF1140 found them equal. THC: ', _Comparison.Diagnostic));
+END_IF
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{fcb362bd-8936-4057-94e5-5aa394f5804c}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

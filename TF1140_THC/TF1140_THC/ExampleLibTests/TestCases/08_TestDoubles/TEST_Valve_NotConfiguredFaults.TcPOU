@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_Valve_NotConfiguredFaults" Id="{0a89dac8-4694-4e07-a79c-f1c8854ad87c}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'Valve faults when misconfigured' }
+{ attribute 'Category' := 'ExampleLib/08 Test doubles' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_Valve_NotConfiguredFaults EXTENDS FB_TestCaseBase
+VAR
+    Clock          : FakeClock;
+    OpenFeedback   : FakeDigitalInput;
+    ClosedFeedback : FakeDigitalInput;
+    Command        : SpyDigitalOutput;
+    // A zero travel timeout is an invalid configuration.
+    Valve          : ValveController(Name := 'V9', Command := Command, OpenFeedback := OpenFeedback,
+                                     ClosedFeedback := ClosedFeedback, Clock := Clock, TravelTimeout := T#0S);
+    Accepted       : BOOL;
+    ActualCode     : UDINT;
+    ExpectedCode   : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Configuration mistakes should surface as a named fault, not as a machine that
+// silently does nothing.
+Accepted := Valve.Open();
+AssertFalse(bCondition := Accepted, sMessage := 'A misconfigured valve must refuse to move');
+AssertTrue(bCondition := Valve.HasFault, sMessage := 'A misconfigured valve must report a fault');
+
+ActualCode := Valve.FaultCode;
+ExpectedCode := 1000;
+AssertEqual(anyActual := ActualCode, anyExpected := ExpectedCode, sMessage := 'Not-configured fault code');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{7e938092-2595-46ee-b3a1-169cf6ac5175}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

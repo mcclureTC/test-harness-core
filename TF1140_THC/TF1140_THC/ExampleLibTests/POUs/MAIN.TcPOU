@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="MAIN" Id="{e94d92e7-cc7f-4696-b2b4-3200b2a36c62}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+    // Declaring an instance is what registers a test case: FB_TestCaseBase adds every
+    // instance to the test controller. The bodies are NOT called from here.
+
+    // 01 Basics
+    MovingAverageCountsSamples   : TEST_MovingAverage_CountsSamples;
+
+    // 02 Floating point
+    ScaleRawEndPoints            : TEST_ScaleRaw_EndPoints;
+    ScaleRawLargeRange           : TEST_ScaleRaw_LargeRange;
+    ScaleRawClampsOutOfRange     : TEST_ScaleRaw_ClampsOutOfRange;
+    ScaleRawRejectsZeroSpan      : TEST_ScaleRaw_RejectsZeroSpan;
+    ScaleRawTableDriven          : TEST_ScaleRaw_TableDriven;
+
+    // 03 Comparisons
+    MovingAverageStatistics      : TEST_MovingAverage_Statistics;
+    MovingAverageDropsOldest     : TEST_MovingAverage_DropsOldest;
+
+    // 04 Booleans and state
+    LevelSwitchHysteresis        : TEST_LevelSwitch_Hysteresis;
+
+    // 05 Strings
+    FormatAlarmTextLayout        : TEST_FormatAlarmText_Layout;
+
+    // 06 Pointers
+    TagRegistryFindsRegistered   : TEST_TagRegistry_FindsRegistered;
+    TagRegistryUnknownIsNull     : TEST_TagRegistry_UnknownIsNull;
+    TagRegistryRejectsInvalid    : TEST_TagRegistry_RejectsInvalid;
+
+    // 07 Time
+    TonDebouncerRealTime         : TEST_TonDebouncer_RealTime;
+    DebouncerFakeClock           : TEST_Debouncer_FakeClock;
+    DebouncerIgnoresChatter      : TEST_Debouncer_IgnoresChatter;
+
+    // 08 Test doubles
+    ValveOpensOnFeedback         : TEST_Valve_OpensOnFeedback;
+    ValveWritesCommandOnce       : TEST_Valve_WritesCommandOnce;
+    ValveFaultsOnTimeout         : TEST_Valve_FaultsOnTimeout;
+    ValveResetClearsFault        : TEST_Valve_ResetClearsFault;
+    ValveRefusesOpenWhileFaulted : TEST_Valve_RefusesOpenWhileFaulted;
+    ValveNotConfiguredFaults     : TEST_Valve_NotConfiguredFaults;
+
+    // 09 Preparation: the preparation instance is declared first and handed to the test.
+    ValveOpenedPrep              : Prep_ValveOpened;
+    ValveClosesFromOpen          : TEST_Valve_ClosesFromOpen(ValveOpenedPrep);
+
+    // 10 Memory
+    ByteBufferRoundTrip          : TEST_ByteBuffer_RoundTrip;
+
+{IF defined (INCLUDE_FAILING_TESTS)}
+    // 99 Failing tests: these show what failures look like. Add INCLUDE_FAILING_TESTS
+    // to the PLC project's compiler defines to see them; leave it out in CI.
+    FailingWrongExpectation      : TEST_FAILING_WrongExpectation;
+    FailingNeverFinishes         : TEST_FAILING_NeverFinishes;
+    FailingByteBufferLeak        : TEST_FAILING_ByteBuffer_Leak;
+{END_IF}
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// The test controller is the interface to the GUI and command-line clients.
+// It must be called every cycle; it runs the queued test cases.
+Tc3_PlcTestFramework.F_CallTestController();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

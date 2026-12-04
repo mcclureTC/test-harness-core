@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_TagRegistry_RejectsInvalid" Id="{3ebeb36b-46ff-4fa5-8e5c-3ec4f8fdf725}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TagRegistry rejects duplicates and null addresses' }
+{ attribute 'Category' := 'ExampleLib/06 Pointers' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_TagRegistry_RejectsInvalid EXTENDS FB_TestCaseBase
+VAR
+    Registry      : TagRegistry;
+    First         : LREAL;
+    Second        : LREAL;
+    Accepted      : BOOL;
+    ActualCount   : UDINT;
+    ExpectedCount : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Registry.Clear();
+Registry.Register(TagName := 'Temp', Address := ADR(First));
+
+Accepted := Registry.Register(TagName := 'Temp', Address := ADR(Second));
+AssertFalse(bCondition := Accepted, sMessage := 'A duplicate name must be refused');
+
+Accepted := Registry.Register(TagName := 'Flow', Address := 0);
+AssertFalse(bCondition := Accepted, sMessage := 'A null address must be refused');
+
+ActualCount := Registry.Count;
+ExpectedCount := 1;
+AssertEqual(anyActual := ActualCount, anyExpected := ExpectedCount,
+            sMessage := 'Refused registrations must not be stored');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{5c6b7735-5fa5-47a6-81e2-c321df6abda6}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

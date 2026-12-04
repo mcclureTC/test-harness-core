@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <Itf Name="I_DigitalOutput" Id="{875cc371-064d-43a2-a218-c85532db7f32}">
+    <Declaration><![CDATA[// A single digital signal the program writes.
+INTERFACE I_DigitalOutput EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="Write" Id="{e1d7524d-fe79-4df7-bb02-14efdf44d140}">
+      <Declaration><![CDATA[METHOD Write : BOOL
+VAR_INPUT
+    State : BOOL;   // the state to drive the output to
+END_VAR
+]]></Declaration>
+    </Method>
+    <Property Name="Value" Id="{a44ca87a-8631-49ee-9d20-8b9b977ba79e}">
+      <Declaration><![CDATA[PROPERTY Value : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{ceca5465-7d7f-4224-8762-d0a39494b24e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

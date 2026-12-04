@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_TimeoutDiagnosticWording" Id="{993083a7-d93a-4c37-8096-2bff1931c8bd}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TestTimeoutDiagnostic words scan and wall-time timeouts the same way' }
+{ attribute 'Category' := 'TestHarnessCore/Wait' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// Every timeout message comes from one function, so they all read alike.
+FUNCTION_BLOCK TEST_TimeoutDiagnosticWording EXTENDS FB_TestCaseBase
+VAR
+	_Message  : T_MaxString;
+	_Expected : T_MaxString;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[_Message  := TestTimeoutDiagnostic(StepLabel := 'Setup', Cycles := 500, Timeout := T#0S, ByCycles := TRUE);
+_Expected := 'Setup: timed out after 500 cycles';
+AssertEqual(anyActual := _Message, anyExpected := _Expected, sMessage := 'a scan budget, with the step');
+
+_Message := TestTimeoutDiagnostic(StepLabel := '', Cycles := 0, Timeout := T#2S, ByCycles := FALSE);
+AssertTrue(bCondition := FIND(_Message, 'timed out after') = 1, sMessage := 'a wall-time budget, without a step');
+AssertTrue(bCondition := FIND(_Message, 'of wall time') > 0, sMessage := 'says it was wall time');
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{b4782b5c-771f-483c-b7bb-94bed9d75723}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

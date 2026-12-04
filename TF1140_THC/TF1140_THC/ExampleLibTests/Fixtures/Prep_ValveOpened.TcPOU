@@ -1,0 +1,50 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Prep_ValveOpened" Id="{8e4d47d2-107b-40a5-885c-1523c6f03f4f}" SpecialFunc="None">
+    <Declaration><![CDATA[// Reusable preparation: brings the fixture valve to Open, then hands over to the test.
+// In TF1140 2.0.6 FB_TestPrepBase has IncStep() but not GetCurrentStep(), GoToStep() or
+// CleanUp(), so the preparation keeps its own step and rewinds it itself as soon as it
+// succeeds. Its assertions are limited to Assert, AssertTrue, AssertEqual, AssertAbsEqual
+// and AssertRelEqual.
+FUNCTION_BLOCK Prep_ValveOpened EXTENDS FB_TestPrepBase
+VAR CONSTANT
+    StepReset : UDINT := 0;
+    StepOpen  : UDINT := 1;
+END_VAR
+VAR
+    PrepStep      : UDINT := StepReset;
+    ActualState   : E_ValveState;
+    ExpectedState : E_ValveState;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE PrepStep OF
+    StepReset:
+        GVL_ValveFixture.Clock.SetNow(Value := T#0S);
+        GVL_ValveFixture.OpenFeedback.SetValue(NewValue := FALSE);
+        GVL_ValveFixture.ClosedFeedback.SetValue(NewValue := TRUE);
+        GVL_ValveFixture.Valve.Reset();
+        GVL_ValveFixture.Valve.CyclicLogic();
+        GVL_ValveFixture.Command.ResetSpy();
+        PrepStep := StepOpen;
+
+    StepOpen:
+        GVL_ValveFixture.Valve.Open();
+        GVL_ValveFixture.Clock.Advance(Delta := T#300MS);
+        GVL_ValveFixture.ClosedFeedback.SetValue(NewValue := FALSE);
+        GVL_ValveFixture.OpenFeedback.SetValue(NewValue := TRUE);
+        GVL_ValveFixture.Valve.CyclicLogic();
+
+        ActualState := GVL_ValveFixture.Valve.State;
+        ExpectedState := E_ValveState.Open;
+        AssertEqual(anyActual := ActualState, anyExpected := ExpectedState,
+                    sMessage := 'Preparation could not bring the valve to Open');
+        // Rewind now: without a runtime restart between test cases (--mode stayInRun)
+        // the instance keeps its variables for the next test.
+        PrepStep := StepReset;
+        SucceedPreparation();
+END_CASE
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

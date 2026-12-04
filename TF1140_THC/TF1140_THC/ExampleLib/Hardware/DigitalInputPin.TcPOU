@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="DigitalInputPin" Id="{3e120db3-9398-44cb-aead-b8e53dd5f06b}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK DigitalInputPin IMPLEMENTS I_DigitalInput
+VAR
+    _Pin AT %I* : BOOL;     // link to a digital input channel in the I/O tree
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+    DigitalInputPin
+
+    The production I_DigitalInput: one linked process-image bit.
+*)
+]]></ST>
+    </Implementation>
+    <Folder Name="I_DigitalInput" Id="{5f4ddf67-7c88-472d-a795-6d2455bf9c27}" />
+    <Property Name="Value" Id="{265a80b7-ba9e-4ca9-b061-8d9695912b43}" FolderPath="I_DigitalInput\">
+      <Declaration><![CDATA[PROPERTY PUBLIC Value : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{7417f6ab-1e9b-48ec-a7b6-2249e59c2525}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Value := _Pin;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

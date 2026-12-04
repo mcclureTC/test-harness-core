@@ -1,0 +1,69 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_TonDebouncer_RealTime" Id="{51044f11-7341-4be2-ad00-7eac5893a4f1}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TonDebouncer in real time' }
+{ attribute 'Category' := 'ExampleLib/07 Time' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_TonDebouncer_RealTime EXTENDS FB_TestCaseBase
+VAR CONSTANT
+    StepArrange     : UDINT := 0;
+    StepHoldShort   : UDINT := 1;
+    StepWaitForRise : UDINT := 2;
+    StepDone        : UDINT := 3;
+    RiseBudget      : UDINT := 100;    // scans: 1 s at the 10 ms PlcTask
+END_VAR
+VAR
+    Debounce : TonDebouncer(Delay := T#200MS);
+    Window   : TON;          // how long the output has been held low
+    RiseWait : TestWait;     // TestHarnessCore: bounds the wait for the rise
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// A multi-cycle test. The controller calls this body every cycle until Succeed(), a
+// failed assertion or the Timeout attribute ends it. The built-in step counter
+// (GetCurrentStep / IncStep / IncStepIf / GoToStep) drives a small state machine.
+CASE GetCurrentStep() OF
+    StepArrange:
+        Debounce.Reset();
+        Window(IN := FALSE);
+        RiseWait.Reset();
+        IncStep();
+
+    StepHoldShort:
+        // For the first 100 ms with the input high, the output must stay low.
+        Debounce.CyclicLogic(Input := TRUE);
+        Window(IN := TRUE, PT := T#100MS);
+        IF NOT Window.Q THEN
+            AssertFalse(bCondition := Debounce.Output, sMessage := 'Output rose before the 200 ms delay');
+        ELSE
+            Window(IN := FALSE);
+            IncStep();
+        END_IF
+
+    StepWaitForRise:
+        // Then it must rise within a generous budget, counted in scans so the bound
+        // does not move with timing jitter. The failure message names the step:
+        // 'Waiting for the output to rise: timed out after 100 cycles'.
+        Debounce.CyclicLogic(Input := TRUE);
+        IncStepIf(bCondition := RiseWait.Poll(Condition := Debounce.Output, Cycles := RiseBudget,
+                                              StepLabel := 'Waiting for the output to rise'));
+        IF RiseWait.HasExpired THEN
+            Assert(bCondition := FALSE, sMessage := RiseWait.Message);
+        END_IF
+
+    StepDone:
+        Succeed();
+END_CASE]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{e229a2bc-f984-4a53-8bee-e082eafcae15}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Rewind so a re-run without a runtime restart starts from the beginning.
+GoToStep(nStep := StepArrange);
+Window(IN := FALSE);
+RiseWait.Reset();
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

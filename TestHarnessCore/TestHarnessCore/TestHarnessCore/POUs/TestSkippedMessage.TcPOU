@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TestSkippedMessage" Id="{37f1a7d9-27bf-45de-8249-63488b7a3b46}" SpecialFunc="None">
+    <Declaration><![CDATA[// A pass message that marks the test as SKIPPED: it does not apply here, found out
+// at run time.
+//
+//     Succeed(...) with TestSkippedMessage(Reason := 'no axes on this target')
+//
+// Prefer selecting tests by category for targets that never have the hardware;
+// this is for absence only the running test can detect. TF1140 reports it as a
+// pass; the 'SKIPPED: ' prefix lets CI or a reader tell the two apart.
+FUNCTION TestSkippedMessage : T_MaxString
+VAR_INPUT
+	Reason : T_MaxString;   // why the test does not apply here
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[TestSkippedMessage := CONCAT('SKIPPED: ', Reason);]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

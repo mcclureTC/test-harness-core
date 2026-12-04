@@ -1,0 +1,39 @@
+# GitHub Actions sketch for TF1140 tests. Copy to .github/workflows/tf1140.yml.
+# Needs a self-hosted Windows runner with TwinCAT XAE, a full TF1140 licence and a
+# reachable runtime. GitHub-hosted runners cannot run TwinCAT.
+name: TF1140 tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  plc-tests:
+    runs-on: [ self-hosted, windows, twincat ]
+    env:
+      TC_TEST_CLIENT: 'C:\Program Files (x86)\Beckhoff\TwinCAT\Functions\TF1140-TestFramework\TcTestClientCli\TcTestClientCli.exe'
+      TARGET_NET_ID: '127.0.0.1.1.1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and activate test project
+        shell: pwsh
+        run: Write-Host "Build + activate ExampleLibTests as boot project here (site-specific)."
+
+      - name: Run TF1140 tests
+        shell: pwsh
+        run: >
+          ./ci/Run-Tf1140Tests.ps1
+          -ClientPath $env:TC_TEST_CLIENT
+          -Target $env:TARGET_NET_ID
+          -ResultFile "$env:RUNNER_TEMP/tf1140.junit.xml"
+          -ExpectedTestCount 24
+          -Mode restart
+
+      - name: Keep the JUnit result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tf1140-junit
+          path: ${{ runner.temp }}/tf1140.junit.xml

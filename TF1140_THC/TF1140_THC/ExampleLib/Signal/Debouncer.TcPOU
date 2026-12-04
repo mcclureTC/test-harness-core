@@ -1,0 +1,91 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Debouncer" Id="{23c0149c-ec53-48ec-ad18-5710c9e2f956}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK Debouncer
+VAR
+    _Clock        : I_Clock;
+    _Delay        : TIME;
+    _IsConfigured : BOOL;
+    _Candidate    : BOOL;   // the input state currently being timed
+    _Since        : TIME;   // when the candidate state was first seen
+    _Output       : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+    Debouncer
+
+    Passes an input change to the output only after the input has held the new
+    state for Delay. Time comes from an injected I_Clock, so the behaviour can be
+    tested exactly and instantly with a fake clock.
+*)
+]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{62e28fc3-38cf-4c4e-bf7c-0521494cc613}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Clock        : I_Clock; // time source
+    Delay        : TIME;    // how long a new state must hold
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Clock := Clock;
+_Delay := Delay;
+_IsConfigured := (Clock <> 0);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{d90f7b56-8a23-49a6-a3da-c1653c0c6870}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic : BOOL
+VAR_INPUT
+    Input : BOOL;   // the raw, possibly bouncing, signal
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    CyclicLogic := FALSE;
+    RETURN;
+END_IF
+
+IF Input <> _Candidate THEN
+    _Candidate := Input;
+    _Since := _Clock.Now;
+END_IF
+
+IF (_Candidate <> _Output) AND_THEN (_Clock.Now - _Since >= _Delay) THEN
+    _Output := _Candidate;
+END_IF
+CyclicLogic := _Output;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{0bafccf2-8b9d-4d83-bc98-1fec1bfb6a74}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Candidate := FALSE;
+_Output := FALSE;
+IF _IsConfigured THEN
+    _Since := _Clock.Now;
+END_IF
+Reset := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Output" Id="{b31eeb7d-844b-4ba7-806c-7fe34c614bdb}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Output : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{0bfccc62-d02e-4cb7-84ba-9a8cdc77a637}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Output := _Output;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

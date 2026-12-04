@@ -1,0 +1,242 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="ValveController" Id="{dae51af5-2361-4651-ba29-b351f86d87ed}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK ValveController
+VAR CONSTANT
+    FaultNotConfigured : UDINT := 1000;
+    FaultOpenTimeout   : UDINT := 1001;
+    FaultCloseTimeout  : UDINT := 1002;
+END_VAR
+VAR
+    _Name           : T_MaxString;
+    _Command        : I_DigitalOutput;
+    _OpenFeedback   : I_DigitalInput;
+    _ClosedFeedback : I_DigitalInput;
+    _Clock          : I_Clock;
+    _TravelTimeout  : TIME;
+    _IsConfigured   : BOOL;
+    _State          : E_ValveState := E_ValveState.Closed;
+    _MoveStarted    : TIME;
+    _FaultCode      : UDINT;
+    _FaultText      : T_MaxString;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+    ValveController
+
+    Drives a single-solenoid valve with an open and a closed limit switch.
+    Open() and Close() start a move; CyclicLogic() completes it when the matching
+    feedback arrives, or faults when it does not arrive within TravelTimeout.
+    A fault drops the command (assumes a spring-return valve) and is cleared by
+    Reset(), which then closes the valve.
+
+    Every dependency is an interface injected through FB_init, so tests can use
+    fakes instead of real I/O and a fake clock instead of real time.
+*)
+]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{fab9b8cd-86b4-4a0b-b66e-b7094e7f798b}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains   : BOOL;
+    bInCopyCode    : BOOL;
+    Name           : T_MaxString;       // used in alarm texts
+    Command        : I_DigitalOutput;   // solenoid output
+    OpenFeedback   : I_DigitalInput;    // TRUE when fully open
+    ClosedFeedback : I_DigitalInput;    // TRUE when fully closed
+    Clock          : I_Clock;           // time source for the travel timeout
+    TravelTimeout  : TIME;              // longest acceptable move
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+_Command := Command;
+_OpenFeedback := OpenFeedback;
+_ClosedFeedback := ClosedFeedback;
+_Clock := Clock;
+_TravelTimeout := TravelTimeout;
+
+// FB_init's return value is not evaluated on an implicit call, so the result is
+// recorded here and enforced in every public method.
+_IsConfigured := (Command <> 0) AND_THEN (OpenFeedback <> 0) AND_THEN (ClosedFeedback <> 0)
+    AND_THEN (Clock <> 0) AND_THEN (TravelTimeout > T#0S);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Open" Id="{e89435b3-bd68-4707-8c97-f2c9c6cf66f3}">
+      <Declaration><![CDATA[METHOD PUBLIC Open : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Open := FALSE;
+IF NOT _IsConfigured THEN
+    RaiseFault(Code := FaultNotConfigured, Message := 'not configured');
+    Open := FALSE;
+    RETURN;
+END_IF
+
+CASE _State OF
+    E_ValveState.Closed, E_ValveState.Closing:
+        _Command.Write(State := TRUE);
+        _MoveStarted := _Clock.Now;
+        _State := E_ValveState.Opening;
+        Open := TRUE;
+
+    E_ValveState.Opening, E_ValveState.Open:
+        Open := TRUE;
+
+ELSE
+    Open := FALSE;  // faulted or undefined: refuse until Reset()
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Close" Id="{cd78952c-03ac-4c74-a2d2-12d81a2f1d6a}">
+      <Declaration><![CDATA[METHOD PUBLIC Close : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Close := FALSE;
+IF NOT _IsConfigured THEN
+    RaiseFault(Code := FaultNotConfigured, Message := 'not configured');
+    Close := FALSE;
+    RETURN;
+END_IF
+
+CASE _State OF
+    E_ValveState.Open, E_ValveState.Opening:
+        _Command.Write(State := FALSE);
+        _MoveStarted := _Clock.Now;
+        _State := E_ValveState.Closing;
+        Close := TRUE;
+
+    E_ValveState.Closing, E_ValveState.Closed:
+        Close := TRUE;
+
+ELSE
+    Close := FALSE;
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{08b36d62-4208-4f6a-94a7-e31bfee5e4d1}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    Reset := FALSE;
+    RETURN;
+END_IF
+_Command.Write(State := FALSE);
+_FaultCode := 0;
+_FaultText := '';
+_MoveStarted := _Clock.Now;
+_State := E_ValveState.Closing;
+Reset := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{365dd237-3b05-4ea6-90dd-0ba0644d2abf}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RaiseFault(Code := FaultNotConfigured, Message := 'not configured');
+    CyclicLogic := FALSE;
+    RETURN;
+END_IF
+
+CASE _State OF
+    E_ValveState.Opening:
+        IF _OpenFeedback.Value THEN
+            _State := E_ValveState.Open;
+        ELSIF _Clock.Now - _MoveStarted >= _TravelTimeout THEN
+            RaiseFault(Code := FaultOpenTimeout, Message := 'open feedback timeout');
+        END_IF
+
+    E_ValveState.Closing:
+        IF _ClosedFeedback.Value THEN
+            _State := E_ValveState.Closed;
+        ELSIF _Clock.Now - _MoveStarted >= _TravelTimeout THEN
+            RaiseFault(Code := FaultCloseTimeout, Message := 'closed feedback timeout');
+        END_IF
+END_CASE
+CyclicLogic := (_State <> E_ValveState.Faulted);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="RaiseFault" Id="{18045c05-986a-4453-8c46-48c1f2ea5c3c}">
+      <Declaration><![CDATA[METHOD PRIVATE RaiseFault : BOOL
+VAR_INPUT
+    Code    : UDINT;
+    Message : T_MaxString;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _State = E_ValveState.Faulted THEN
+    RaiseFault := FALSE;    // keep the first fault
+    RETURN;
+END_IF
+_FaultCode := Code;
+_FaultText := FormatAlarmText(Code := Code, Source := _Name, Message := Message);
+IF _Command <> 0 THEN
+    _Command.Write(State := FALSE);
+END_IF
+_State := E_ValveState.Faulted;
+RaiseFault := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="State" Id="{50ffff57-7a00-43cd-818c-27ab95af4fbb}">
+      <Declaration><![CDATA[PROPERTY PUBLIC State : E_ValveState
+]]></Declaration>
+      <Get Name="Get" Id="{c653732f-0705-40a0-8450-01951348daad}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[State := _State;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{564157f9-3b95-46ce-ae29-f29b54c242ae}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{e2eef869-1a31-4e5a-93bb-dd0dd2a793ea}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := (_State = E_ValveState.Faulted);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultCode" Id="{81d81d24-6848-483f-9f03-77c4ee2d0476}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultCode : UDINT
+]]></Declaration>
+      <Get Name="Get" Id="{083dedad-fbe6-4628-9bd1-5a03c4a33dec}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultCode := _FaultCode;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{bad4a508-09e4-44a9-8119-5e7715db0eb1}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : T_MaxString
+]]></Declaration>
+      <Get Name="Get" Id="{2029c870-01c5-4d30-afe8-e408959edda7}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

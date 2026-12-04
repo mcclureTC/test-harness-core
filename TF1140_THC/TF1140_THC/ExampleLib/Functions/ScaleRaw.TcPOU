@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="ScaleRaw" Id="{658aec20-5306-481d-8847-08f33787c6ad}" SpecialFunc="None">
+    <Declaration><![CDATA[// Scales a raw analog count linearly into engineering units.
+// Raw values outside the configured range are clamped to it and flagged.
+// A configuration with RawLow = RawHigh is rejected (IsValid = FALSE).
+FUNCTION ScaleRaw : ST_ScaleResult
+VAR_INPUT
+    Raw    : INT;               // raw count from the analog input
+    Config : ST_ScaleConfig;    // the two ranges to map between
+END_VAR
+VAR
+    Span    : LREAL;
+    Clamped : INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Span := INT_TO_LREAL(Config.RawHigh) - INT_TO_LREAL(Config.RawLow);
+IF Span = 0.0 THEN
+    ScaleRaw.Value := 0.0;
+    ScaleRaw.IsValid := FALSE;
+    ScaleRaw.IsClamped := FALSE;
+    RETURN;
+END_IF
+
+Clamped := LIMIT(MIN(Config.RawLow, Config.RawHigh), Raw, MAX(Config.RawLow, Config.RawHigh));
+
+ScaleRaw.Value := Config.EuLow
+    + (INT_TO_LREAL(Clamped) - INT_TO_LREAL(Config.RawLow)) * (Config.EuHigh - Config.EuLow) / Span;
+ScaleRaw.IsValid := TRUE;
+ScaleRaw.IsClamped := (Clamped <> Raw);
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TestValueNonFiniteName" Id="{ed347978-7cdd-4433-852f-d988ec12466b}" SpecialFunc="None">
+    <Declaration><![CDATA[// Names a REAL or LREAL that is not a finite number: 'NaN', 'Inf' or '-Inf'.
+// Returns '' for a finite float and for anything that is not a float.
+//
+// Works on the bits with integer operations only. TwinCAT raises an FPU exception
+// on a comparison with NaN, which stops the PLC, so nothing that might hold
+// a NaN may reach a floating-point comparison or LREAL_TO_FMTSTR before this says
+// it is finite.
+FUNCTION TestValueNonFiniteName : STRING(4)
+VAR_INPUT
+	Value : ANY;
+END_VAR
+VAR
+	Bits32 : DWORD;
+	Bits64 : LWORD;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[TestValueNonFiniteName := '';
+CASE Value.TypeClass OF
+	__SYSTEM.TYPE_CLASS.TYPE_REAL:
+		MEMCPY(destAddr := ADR(Bits32), srcAddr := Value.pValue, n := SIZEOF(Bits32));
+		IF (Bits32 AND DWORD#16#7F800000) = DWORD#16#7F800000 THEN   // exponent all ones
+			IF (Bits32 AND DWORD#16#007FFFFF) <> 0 THEN        // mantissa set: NaN
+				TestValueNonFiniteName := 'NaN';
+			ELSIF (Bits32 AND DWORD#16#80000000) <> 0 THEN     // sign set
+				TestValueNonFiniteName := '-Inf';
+			ELSE
+				TestValueNonFiniteName := 'Inf';
+			END_IF
+		END_IF
+	__SYSTEM.TYPE_CLASS.TYPE_LREAL:
+		MEMCPY(destAddr := ADR(Bits64), srcAddr := Value.pValue, n := SIZEOF(Bits64));
+		IF (Bits64 AND LWORD#16#7FF0000000000000) = LWORD#16#7FF0000000000000 THEN
+			IF (Bits64 AND LWORD#16#000FFFFFFFFFFFFF) <> 0 THEN
+				TestValueNonFiniteName := 'NaN';
+			ELSIF (Bits64 AND LWORD#16#8000000000000000) <> 0 THEN
+				TestValueNonFiniteName := '-Inf';
+			ELSE
+				TestValueNonFiniteName := 'Inf';
+			END_IF
+		END_IF
+END_CASE]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

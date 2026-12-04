@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_ScaleRaw_RejectsZeroSpan" Id="{cc64ae0f-79ee-419a-a110-a763695e77d2}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'ScaleRaw rejects a zero span' }
+{ attribute 'Category' := 'ExampleLib/02 Floating point' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_ScaleRaw_RejectsZeroSpan EXTENDS FB_TestCaseBase
+VAR
+    Config : ST_ScaleConfig := (RawLow := 100, RawHigh := 100, EuLow := 0.0, EuHigh := 100.0);
+    Result : ST_ScaleResult;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Error paths deserve tests too: here the code must refuse instead of dividing by zero.
+Result := ScaleRaw(Raw := 100, Config := Config);
+AssertFalse(bCondition := Result.IsValid, sMessage := 'A zero raw span must be reported as invalid');
+AssertAbsEqual(fActual := Result.Value, fExpected := 0.0, fTolerance := 1.0E-9,
+               sMessage := 'An invalid result should carry 0.0, not a stale or infinite value');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{44d2d8b8-8d09-42fc-a3c1-6497f1985787}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

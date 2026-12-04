@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="FormatAlarmText" Id="{c8c5205d-880e-49e4-b795-7fb8fd89354e}" SpecialFunc="None">
+    <Declaration><![CDATA[// Builds the operator-facing alarm text, e.g. 'E1001 [V1]: open feedback timeout'.
+FUNCTION FormatAlarmText : T_MaxString
+VAR_INPUT
+    Code    : UDINT;        // numeric alarm code
+    Source  : T_MaxString;  // name of the component raising the alarm
+    Message : T_MaxString;  // what went wrong
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[FormatAlarmText := CONCAT('E', UDINT_TO_STRING(Code));
+FormatAlarmText := CONCAT(FormatAlarmText, ' [');
+FormatAlarmText := CONCAT(FormatAlarmText, Source);
+FormatAlarmText := CONCAT(FormatAlarmText, ']: ');
+FormatAlarmText := CONCAT(FormatAlarmText, Message);
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

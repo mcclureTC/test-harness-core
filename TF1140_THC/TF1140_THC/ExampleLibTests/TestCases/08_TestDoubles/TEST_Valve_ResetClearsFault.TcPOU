@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_Valve_ResetClearsFault" Id="{414f0a33-0c5b-4da8-becc-47a2dd404884}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'Valve reset clears the fault' }
+{ attribute 'Category' := 'ExampleLib/08 Test doubles' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_Valve_ResetClearsFault EXTENDS FB_TestCaseBase
+VAR
+    Clock          : FakeClock;
+    OpenFeedback   : FakeDigitalInput;
+    ClosedFeedback : FakeDigitalInput;
+    Command        : SpyDigitalOutput;
+    Valve          : ValveController(Name := 'V1', Command := Command, OpenFeedback := OpenFeedback,
+                                     ClosedFeedback := ClosedFeedback, Clock := Clock, TravelTimeout := T#2S);
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange: drive the valve into a fault.
+Clock.SetNow(Value := T#0S);
+OpenFeedback.SetValue(NewValue := FALSE);
+ClosedFeedback.SetValue(NewValue := TRUE);
+Valve.Reset();
+Valve.CyclicLogic();
+Valve.Open();
+Clock.Advance(Delta := T#3S);
+Valve.CyclicLogic();
+
+// Act
+Valve.Reset();
+Valve.CyclicLogic();     // the closed switch is still made
+
+// Assert with a hand-built condition. Assert() is the escape hatch for checks no
+// specific assertion covers; its message is all you get, so make it complete.
+Assert(bCondition := (Valve.State = E_ValveState.Closed) AND NOT Valve.HasFault AND (Valve.FaultCode = 0),
+       sMessage := 'After Reset() the valve must be Closed, with no fault and fault code 0');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{0922c0cf-5d85-4fe0-9686-8d44dc1f454d}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

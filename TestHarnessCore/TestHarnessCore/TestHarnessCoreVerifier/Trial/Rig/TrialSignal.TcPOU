@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TrialSignal" Id="{99c72c0e-4daa-42aa-9b35-a492052eb10c}" SpecialFunc="None">
+    <Declaration><![CDATA[// A signal that rises on a known call: FALSE for the first RiseAfter calls to Sample,
+// TRUE from then on. TK02 waits for it with TestWait, so the number of unmet polls is
+// exact.
+FUNCTION_BLOCK TrialSignal
+VAR
+	_RiseAfter : UDINT;
+	_Calls     : UDINT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+	No cyclic body. The test calls Sample once per scan while it waits.
+*)]]></ST>
+    </Implementation>
+    <Method Name="Arm" Id="{b07a8ca7-c5ba-4303-8fdd-b53fbf64ae95}">
+      <Declaration><![CDATA[// Start again: the signal stays FALSE for the next RiseAfter calls to Sample.
+METHOD Arm
+VAR_INPUT
+	RiseAfter : UDINT;   // calls
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_RiseAfter := RiseAfter;
+_Calls     := 0;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Sample" Id="{2cbbfb55-5b2a-46c1-ab3e-fc4bd7b15be4}">
+      <Declaration><![CDATA[// One scan's reading. Call once per scan.
+METHOD Sample : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Calls := _Calls + 1;
+Sample := _Calls > _RiseAfter;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

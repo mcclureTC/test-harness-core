@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_TK01_Probe_NanAgainstNan" Id="{d0f34df5-6aa2-4932-bda3-3855a8b05f4d}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TK01 probe: NaN against the same NaN' }
+{ attribute 'Category' := 'TestHarnessCore/Trial/TK01 probes' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// TK01, a regression check: does TestValueCompare still give the same verdict as
+// TF1140's AssertEqual? Rerun it after upgrading TF1140 or changing TestValueCompare;
+// it runs with the compiler define INCLUDE_TRIAL_TK01 (see MAIN). Each test asks both
+// about one pair of values. THC's verdict decides which message AssertEqual carries,
+// and within one cycle TF1140 reports the first verdict recorded, so the result
+// reads directly:
+//   passes                          both found the values equal
+//   fails 'agree, unequal. THC: …'  both found them unequal (TF1140's own text follows)
+//   fails 'DISAGREE: …'             they disagree, and the message says which way
+// A DISAGREE means TestValueCompare and TF1140 have drifted apart.
+//
+// Identical bytes. Both find them equal, and neither stops the PLC: TestValueCompare
+// compares floats bit for bit and makes no floating-point comparison, which would
+// raise an exception on a NaN. (TestHarnessCore 0.1.0 made one, and this test
+// crashed.)
+//
+// With TF1140 2.0.6 and TestHarnessCore 0.1.1: both equal, so the test passes. A
+// CRASHED_TEST here means a NaN reached a floating-point comparison.
+FUNCTION_BLOCK TEST_TK01_Probe_NanAgainstNan EXTENDS FB_TestCaseBase
+VAR
+	_Comparison : ST_CompareResult;
+	_Expected   : LREAL;
+	_Actual     : LREAL;
+	_NanBits : LWORD := 16#7FF8000000000000;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[MEMCPY(destAddr := ADR(_Expected), srcAddr := ADR(_NanBits), n := SIZEOF(_Expected));
+MEMCPY(destAddr := ADR(_Actual), srcAddr := ADR(_NanBits), n := SIZEOF(_Actual));
+
+_Comparison := TestValueCompare(Expected := _Expected, Actual := _Actual);
+IF _Comparison.IsEqual THEN
+	AssertEqual(anyActual := _Actual, anyExpected := _Expected,
+	            sMessage := 'DISAGREE: THC found them equal');
+ELSE
+	AssertEqual(anyActual := _Actual, anyExpected := _Expected,
+	            sMessage := CONCAT('agree, unequal. THC: ', _Comparison.Diagnostic));
+	// Counts only if AssertEqual passed: within one cycle, TF1140 reports the first
+	// verdict recorded, so a failure above has already won.
+	Assert(bCondition := FALSE,
+	       sMessage := CONCAT('DISAGREE: TF1140 found them equal. THC: ', _Comparison.Diagnostic));
+END_IF
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{4e6d016f-3a5c-4857-a8bf-8825aac83527}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

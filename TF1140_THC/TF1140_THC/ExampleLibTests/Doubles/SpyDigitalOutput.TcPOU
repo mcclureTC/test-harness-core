@@ -1,0 +1,69 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="SpyDigitalOutput" Id="{748c66c7-6568-4708-885e-c91f732616de}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK SpyDigitalOutput IMPLEMENTS I_DigitalOutput
+VAR
+    _Value      : BOOL;
+    _WriteCount : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+    SpyDigitalOutput
+
+    A test double for I_DigitalOutput that also records how it was used, so a test
+    can check interactions ("written exactly once") as well as end states.
+*)
+]]></ST>
+    </Implementation>
+    <Folder Name="I_DigitalOutput" Id="{bd5ba612-db8d-4238-a245-c9bc5da76339}" />
+    <Method Name="Write" Id="{23cfb1e3-9a68-4621-ab2d-170cff38d0f7}" FolderPath="I_DigitalOutput\">
+      <Declaration><![CDATA[METHOD PUBLIC Write : BOOL
+VAR_INPUT
+    State : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Value := State;
+_WriteCount := _WriteCount + 1;
+Write := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ResetSpy" Id="{70b30ce1-577b-41de-a7eb-d0508f37f0b4}">
+      <Declaration><![CDATA[METHOD PUBLIC ResetSpy : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_WriteCount := 0;
+ResetSpy := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Value" Id="{a60a13c5-30eb-4a6d-bad5-4f5501c9851e}" FolderPath="I_DigitalOutput\">
+      <Declaration><![CDATA[PROPERTY PUBLIC Value : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{0265dd41-9464-4c05-bc1f-e24e6bbac45f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Value := _Value;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="WriteCount" Id="{bb97b5a9-7dd8-41f7-8595-f9a446cb44a1}">
+      <Declaration><![CDATA[PROPERTY PUBLIC WriteCount : UDINT
+]]></Declaration>
+      <Get Name="Get" Id="{a3d8023f-cbac-4e0c-9ae6-99af0ed7fd4e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[WriteCount := _WriteCount;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

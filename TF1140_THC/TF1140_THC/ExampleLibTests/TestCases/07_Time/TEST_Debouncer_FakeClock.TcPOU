@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_Debouncer_FakeClock" Id="{f43713c4-58a0-473d-97d4-1e60b2cecc70}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'Debouncer with a fake clock' }
+{ attribute 'Category' := 'ExampleLib/07 Time' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_Debouncer_FakeClock EXTENDS FB_TestCaseBase
+VAR
+    Clock    : FakeClock;
+    Debounce : Debouncer(Clock := Clock, Delay := T#200MS);
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// The same behaviour as the real-time test, checked to the millisecond, in one cycle.
+Clock.SetNow(Value := T#0S);
+Debounce.Reset();
+
+Debounce.CyclicLogic(Input := TRUE);
+AssertFalse(bCondition := Debounce.Output, sMessage := 'Low immediately after the rising edge');
+
+Clock.Advance(Delta := T#199MS);
+Debounce.CyclicLogic(Input := TRUE);
+AssertFalse(bCondition := Debounce.Output, sMessage := 'Still low at 199 ms');
+
+Clock.Advance(Delta := T#1MS);
+Debounce.CyclicLogic(Input := TRUE);
+AssertTrue(bCondition := Debounce.Output, sMessage := 'High at exactly 200 ms');
+
+Debounce.CyclicLogic(Input := FALSE);
+AssertTrue(bCondition := Debounce.Output, sMessage := 'Still high immediately after the falling edge');
+
+Clock.Advance(Delta := T#200MS);
+Debounce.CyclicLogic(Input := FALSE);
+AssertFalse(bCondition := Debounce.Output, sMessage := 'Low 200 ms after the falling edge');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{7a2ac6ff-e874-40bf-870d-560c379db9bd}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

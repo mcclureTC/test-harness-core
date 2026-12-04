@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="FakeDigitalInput" Id="{b8824427-a9ce-4094-a555-4f62cf865441}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FakeDigitalInput IMPLEMENTS I_DigitalInput
+VAR
+    _Value : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+    FakeDigitalInput
+
+    A test double for I_DigitalInput: the test sets the value the code under test reads.
+*)
+]]></ST>
+    </Implementation>
+    <Folder Name="I_DigitalInput" Id="{1354e35a-0c5a-4bc4-bccd-2f7dd6f377b8}" />
+    <Method Name="SetValue" Id="{98c3fda6-a693-4659-958a-43d65d1fbde0}">
+      <Declaration><![CDATA[METHOD PUBLIC SetValue : BOOL
+VAR_INPUT
+    NewValue : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Value := NewValue;
+SetValue := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Value" Id="{fe349745-7cc5-4b87-b658-4b44c981a500}" FolderPath="I_DigitalInput\">
+      <Declaration><![CDATA[PROPERTY PUBLIC Value : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{e88ce70c-2591-4374-b0af-5581c80f5778}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Value := _Value;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

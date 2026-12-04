@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_TypeNamesForMessages" Id="{e30d2c49-2694-4604-8522-27abe665bdc6}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TestTypeName names common types and never returns nothing' }
+{ attribute 'Category' := 'TestHarnessCore/Render' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// A type-mismatch message is only useful if it names both types.
+FUNCTION_BLOCK TEST_TypeNamesForMessages EXTENDS FB_TestCaseBase
+VAR
+	_Name     : STRING(40);
+	_Expected : STRING(40);
+	_Probe    : ST_CompareResult;
+	_Seconds  : TIME := T#2S;
+	_Count    : DINT := 2;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[_Name     := TestTypeName(TypeClass := __SYSTEM.TYPE_CLASS.TYPE_INT);
+_Expected := 'INT';
+AssertEqual(anyActual := _Name, anyExpected := _Expected, sMessage := 'INT is named');
+_Name     := TestTypeName(TypeClass := __SYSTEM.TYPE_CLASS.TYPE_LREAL);
+_Expected := 'LREAL';
+AssertEqual(anyActual := _Name, anyExpected := _Expected, sMessage := 'LREAL is named');
+_Name     := TestTypeName(TypeClass := __SYSTEM.TYPE_CLASS.TYPE_WSTRING);
+_Expected := 'WSTRING';
+AssertEqual(anyActual := _Name, anyExpected := _Expected, sMessage := 'WSTRING is named');
+
+// A type with no entry in the table is still named, by number.
+_Probe := TestValueCompare(Expected := _Seconds, Actual := _Count);
+AssertTrue(bCondition := _Probe.Kind = E_FailureKind.TypeMismatch, sMessage := 'TIME against DINT is a type mismatch');
+AssertTrue(bCondition := LEN(_Probe.Expected) > 0, sMessage := 'and the TIME side is named, not blank');
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{2e0ffedc-f622-486f-adf5-0ec022acc364}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

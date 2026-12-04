@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TEST_WaitExpiresOnTheRightCycle" Id="{3ac69d87-70fd-4191-9624-41cc0dcdcf55}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TestWait expires on the Nth call and names the step' }
+{ attribute 'Category' := 'TestHarnessCore/Wait' }
+{ attribute 'Owner'    := 'TestHarnessCore' }
+{ attribute 'Timeout'  := 't#5s' }
+// TestWait counts calls to Poll with the condition FALSE; Cycles is the most it
+// allows. The message names the step, so 'Homing: timed out after 3 cycles' ends
+// an investigation that 'timed out' would start.
+FUNCTION_BLOCK TEST_WaitExpiresOnTheRightCycle EXTENDS FB_TestCaseBase
+VAR
+	_Wait     : TestWait;
+	_IsMet    : BOOL;
+	_Message  : T_MaxString;
+	_Expected : T_MaxString;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[_Wait.Reset();
+_IsMet := _Wait.Poll(Condition := FALSE, Cycles := 3, StepLabel := 'Homing');
+_IsMet := _Wait.Poll(Condition := FALSE, Cycles := 3, StepLabel := 'Homing');
+AssertFalse(bCondition := _Wait.HasExpired, sMessage := 'not expired after two of three cycles');
+_IsMet := _Wait.Poll(Condition := FALSE, Cycles := 3, StepLabel := 'Homing');
+AssertTrue(bCondition := _Wait.HasExpired, sMessage := 'expired on the third');
+AssertFalse(bCondition := _IsMet, sMessage := 'and Poll did not report the condition met');
+
+_Message  := _Wait.Message;
+_Expected := 'Homing: timed out after 3 cycles';
+AssertEqual(anyActual := _Message, anyExpected := _Expected, sMessage := 'the message names the step and the budget');
+
+_IsMet := _Wait.Poll(Condition := TRUE, Cycles := 3, StepLabel := 'Homing');
+AssertFalse(bCondition := _IsMet, sMessage := 'an expired wait stays expired, even if the condition arrives late');
+
+_Wait.Reset();
+AssertFalse(bCondition := _Wait.HasExpired, sMessage := 'Reset clears the expiry');
+_IsMet := _Wait.Poll(Condition := TRUE, Cycles := 3, StepLabel := 'Homing');
+AssertTrue(bCondition := _IsMet, sMessage := 'a met condition is reported at once');
+AssertTrue(bCondition := _Wait.ElapsedCycles = 0, sMessage := 'and does not count as a waited cycle');
+
+_Wait.Reset();
+_IsMet := _Wait.Poll(Condition := FALSE, Cycles := 0, StepLabel := '');
+AssertTrue(bCondition := _Wait.HasExpired, sMessage := 'zero cycles expires on the first unmet poll');
+_Message  := _Wait.Message;
+_Expected := 'timed out after 0 cycles';
+AssertEqual(anyActual := _Message, anyExpected := _Expected, sMessage := 'an empty step label leaves the prefix out');
+Succeed();]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{2120b9ff-2d84-402d-b2c1-fb1f53275860}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Nothing held between runs; Fast Mode needs CleanUp to return TRUE.
+CleanUp := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

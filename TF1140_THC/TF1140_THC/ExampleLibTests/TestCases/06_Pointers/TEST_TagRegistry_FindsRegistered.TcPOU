@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_TagRegistry_FindsRegistered" Id="{9a6d7114-a1c9-4ec1-95b6-98a320074415}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'TagRegistry finds a registered tag' }
+{ attribute 'Category' := 'ExampleLib/06 Pointers' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_TagRegistry_FindsRegistered EXTENDS FB_TestCaseBase
+VAR
+    Registry    : TagRegistry;
+    Temperature : LREAL;
+    Registered  : BOOL;
+    Found       : POINTER TO LREAL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Registry.Clear();
+Temperature := 21.5;
+
+Registered := Registry.Register(TagName := 'Temp', Address := ADR(Temperature));
+AssertTrue(bCondition := Registered, sMessage := 'Register should accept a new tag');
+
+Found := Registry.Lookup(TagName := 'Temp');
+AssertIsNotNull(pValue := Found, sMessage := 'Lookup should return the registered address');
+
+// Guard the dereference anyway: do not rely on a failed assertion to stop the code
+// after it from running in this cycle.
+IF Found <> 0 THEN
+    AssertAbsEqual(fActual := Found^, fExpected := 21.5, fTolerance := 1.0E-9,
+                   sMessage := 'The pointer should lead to the live variable');
+END_IF
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{fdd550e1-c6da-43cf-bb27-d497bdeb8e29}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

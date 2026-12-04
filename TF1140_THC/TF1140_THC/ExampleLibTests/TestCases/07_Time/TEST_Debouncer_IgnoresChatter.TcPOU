@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_Debouncer_IgnoresChatter" Id="{ff42b702-8da7-48b8-8bf8-19e38f14e415}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'Debouncer ignores chatter' }
+{ attribute 'Category' := 'ExampleLib/07 Time' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_Debouncer_IgnoresChatter EXTENDS FB_TestCaseBase
+VAR
+    Clock    : FakeClock;
+    Debounce : Debouncer(Clock := Clock, Delay := T#200MS);
+    Index    : UDINT;
+    Input    : BOOL;
+    EverRose : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// A negative test: something must NOT happen over a long period. Record whether it
+// ever happened and assert once at the end.
+Clock.SetNow(Value := T#0S);
+Debounce.Reset();
+Input := FALSE;
+EverRose := FALSE;
+
+// 40 toggles, 50 ms apart: two seconds of contact bounce.
+Index := 0;
+WHILE Index < 40 DO
+    Input := NOT Input;
+    Debounce.CyclicLogic(Input := Input);
+    EverRose := EverRose OR Debounce.Output;
+    Clock.Advance(Delta := T#50MS);
+    Index := Index + 1;
+END_WHILE
+AssertFalse(bCondition := EverRose, sMessage := 'Output must not follow a chattering input');
+
+// Prove the test could fail: once the input settles, the output does rise.
+Debounce.CyclicLogic(Input := TRUE);
+Clock.Advance(Delta := T#200MS);
+Debounce.CyclicLogic(Input := TRUE);
+AssertTrue(bCondition := Debounce.Output, sMessage := 'Output rises once the input settles');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{6d75fd87-35dc-4466-b260-0c5ad1b1e5c2}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

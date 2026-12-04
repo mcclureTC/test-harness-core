@@ -1,0 +1,55 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_MovingAverage_Statistics" Id="{30c6b20e-be92-46d3-89f8-a0518d4f919a}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'MovingAverage statistics' }
+{ attribute 'Category' := 'ExampleLib/03 Comparisons' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_MovingAverage_Statistics EXTENDS FB_TestCaseBase
+VAR
+    Average       : MovingAverage;
+    ActualAverage : LREAL;
+    ActualMinimum : LREAL;
+    ActualMaximum : LREAL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Average.Reset();
+Average.AddSample(Sample := 4.0);
+Average.AddSample(Sample := 8.0);
+Average.AddSample(Sample := 6.0);
+Average.AddSample(Sample := 2.0);
+
+ActualAverage := Average.Average;
+ActualMinimum := Average.Minimum;
+ActualMaximum := Average.Maximum;
+
+// The exact value...
+AssertAbsEqual(fActual := ActualAverage, fExpected := 5.0, fTolerance := 1.0E-9,
+               sMessage := 'Average of 4, 8, 6, 2');
+
+// ...and the relationships that must hold for any data. Each comparison assertion
+// reads as "actual is <relation> border".
+AssertIsGreaterThan(fActual := ActualMaximum, fBorder := ActualAverage,
+                    sMessage := 'Maximum must exceed the average when samples differ');
+AssertIsLessThan(fActual := ActualMinimum, fBorder := ActualAverage,
+                 sMessage := 'Minimum must be below the average when samples differ');
+AssertIsGreaterThanOrEqualTo(fActual := ActualMinimum, fBorder := 2.0,
+                             sMessage := 'Minimum is the smallest sample');
+AssertIsLessThanOrEqualTo(fActual := ActualMaximum, fBorder := 8.0,
+                          sMessage := 'Maximum is the largest sample');
+AssertIsInRange(fActual := ActualAverage, fLower := ActualMinimum, fUpper := ActualMaximum,
+                sMessage := 'Average lies between minimum and maximum');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{d2ec8f8e-4aa3-4fec-9145-311c61c385c4}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

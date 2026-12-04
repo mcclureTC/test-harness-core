@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TonDebouncer" Id="{15916aa2-7d66-4233-80b9-eaec84228116}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK TonDebouncer
+VAR
+    _Delay     : TIME;
+    _RiseTimer : TON;
+    _FallTimer : TON;
+    _Output    : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+    TonDebouncer
+
+    The same behaviour as Debouncer, built on two TON timers and therefore on real
+    time. Included so the examples can contrast a real-time test with a fake-clock
+    test of the same behaviour.
+*)
+]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{086fcf82-8ab2-4a66-a8ff-c1348c0ab25b}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Delay        : TIME;    // how long a new state must hold
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Delay := Delay;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{ba2be68e-5ad1-42f8-805d-c8c820bde364}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic : BOOL
+VAR_INPUT
+    Input : BOOL;   // the raw, possibly bouncing, signal
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_RiseTimer(IN := Input AND NOT _Output, PT := _Delay);
+_FallTimer(IN := NOT Input AND _Output, PT := _Delay);
+IF _RiseTimer.Q THEN
+    _Output := TRUE;
+ELSIF _FallTimer.Q THEN
+    _Output := FALSE;
+END_IF
+CyclicLogic := _Output;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{94e4a293-638b-4928-a21e-fca86842a968}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_RiseTimer(IN := FALSE);
+_FallTimer(IN := FALSE);
+_Output := FALSE;
+Reset := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Output" Id="{e6a1fd61-d4bc-4c19-99b3-f33a31865de5}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Output : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{6c92a698-6c77-4170-8b04-e5285477cfd9}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Output := _Output;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

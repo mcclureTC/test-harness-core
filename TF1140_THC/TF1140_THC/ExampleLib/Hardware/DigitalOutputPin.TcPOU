@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="DigitalOutputPin" Id="{65a1f9cd-b245-4da7-b5ea-659eeffebfb7}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK DigitalOutputPin IMPLEMENTS I_DigitalOutput
+VAR
+    _Pin AT %Q* : BOOL;     // link to a digital output channel in the I/O tree
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+    DigitalOutputPin
+
+    The production I_DigitalOutput: one linked process-image bit.
+*)
+]]></ST>
+    </Implementation>
+    <Folder Name="I_DigitalOutput" Id="{58a0d853-7190-4d15-aa01-7131419ce11d}" />
+    <Method Name="Write" Id="{7a8dc41a-51b0-4b20-8706-063a696a607a}" FolderPath="I_DigitalOutput\">
+      <Declaration><![CDATA[METHOD PUBLIC Write : BOOL
+VAR_INPUT
+    State : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Pin := State;
+Write := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Value" Id="{a28eac8a-87d4-4ef5-86b0-e04a2dd6a235}" FolderPath="I_DigitalOutput\">
+      <Declaration><![CDATA[PROPERTY PUBLIC Value : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{abe612f6-c62f-4891-9133-5e272a72d0e8}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Value := _Pin;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

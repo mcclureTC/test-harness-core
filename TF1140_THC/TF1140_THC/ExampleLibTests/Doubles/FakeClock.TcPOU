@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="FakeClock" Id="{8695d0f7-6034-4c5c-acc9-b3852dcdc637}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FakeClock IMPLEMENTS I_Clock
+VAR
+    _Now : TIME;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+    FakeClock
+
+    A test double for I_Clock. Time only moves when the test says so, which makes
+    time-dependent behaviour exact and instant to test.
+*)
+]]></ST>
+    </Implementation>
+    <Folder Name="I_Clock" Id="{2280ebbf-6648-410a-926a-ccdb0d8d6a4e}" />
+    <Method Name="SetNow" Id="{c00ee40e-1a0b-4de4-b684-de83311e2809}">
+      <Declaration><![CDATA[METHOD PUBLIC SetNow : BOOL
+VAR_INPUT
+    Value : TIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Now := Value;
+SetNow := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Advance" Id="{c00779bc-96f5-4b11-9e60-b7260e5ceaf9}">
+      <Declaration><![CDATA[METHOD PUBLIC Advance : BOOL
+VAR_INPUT
+    Delta : TIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Now := _Now + Delta;
+Advance := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Now" Id="{8b1a1c7e-b6a4-4f9f-9656-316387b609c3}" FolderPath="I_Clock\">
+      <Declaration><![CDATA[PROPERTY PUBLIC Now : TIME
+]]></Declaration>
+      <Get Name="Get" Id="{1455601f-e847-4954-a15f-66841086ccd7}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Now := _Now;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

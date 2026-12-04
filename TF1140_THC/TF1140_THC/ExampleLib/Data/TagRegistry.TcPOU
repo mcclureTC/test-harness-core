@@ -1,0 +1,110 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TagRegistry" Id="{afe726a1-790d-4790-9b50-5ebb274780f4}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK TagRegistry
+VAR CONSTANT
+    Capacity : UDINT := 16;
+END_VAR
+VAR
+    _Names     : ARRAY[0..Capacity - 1] OF STRING(31);
+    _Addresses : ARRAY[0..Capacity - 1] OF POINTER TO LREAL;
+    _Count     : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+    TagRegistry
+
+    Maps short tag names to the addresses of LREAL variables, so other code can
+    look a value up by name. Lookup() returns 0 (a null pointer) for an unknown tag:
+    always check before dereferencing.
+*)
+]]></ST>
+    </Implementation>
+    <Method Name="Register" Id="{53f5e943-8001-4dce-9138-9049122ce2a1}">
+      <Declaration><![CDATA[METHOD PUBLIC Register : BOOL
+VAR_INPUT
+    TagName : STRING(31);           // unique, non-empty name
+    Address : POINTER TO LREAL;     // ADR() of the variable to publish
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF (Address = 0) OR (TagName = '') OR (_Count >= Capacity) THEN
+    Register := FALSE;
+    RETURN;
+END_IF
+IF PositionOf(TagName := TagName) >= 0 THEN
+    Register := FALSE;  // duplicate
+    RETURN;
+END_IF
+_Names[_Count] := TagName;
+_Addresses[_Count] := Address;
+_Count := _Count + 1;
+Register := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Lookup" Id="{0871ecce-8e29-4d9a-a8a8-fac014a39d01}">
+      <Declaration><![CDATA[METHOD PUBLIC Lookup : POINTER TO LREAL
+VAR_INPUT
+    TagName : STRING(31);
+END_VAR
+VAR
+    Position : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Lookup := 0;
+Position := PositionOf(TagName := TagName);
+IF Position >= 0 THEN
+    Lookup := _Addresses[DINT_TO_UDINT(Position)];
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Clear" Id="{70380e72-dc22-4fdd-ac6d-300f1c54bafc}">
+      <Declaration><![CDATA[METHOD PUBLIC Clear : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Count := 0;
+Clear := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="PositionOf" Id="{80476e9c-0eac-431e-bad0-243914609e99}">
+      <Declaration><![CDATA[METHOD PRIVATE PositionOf : DINT
+VAR_INPUT
+    TagName : STRING(31);
+END_VAR
+VAR
+    Index : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[PositionOf := -1;
+Index := 0;
+WHILE Index < _Count DO
+    IF _Names[Index] = TagName THEN
+        PositionOf := UDINT_TO_DINT(Index);
+        RETURN;
+    END_IF
+    Index := Index + 1;
+END_WHILE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Count" Id="{1c44056c-abce-4055-be4a-3ef57e1ba5ab}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Count : UDINT
+]]></Declaration>
+      <Get Name="Get" Id="{832aa692-b6a2-4ac8-b702-4d23bdff80dd}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Count := _Count;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

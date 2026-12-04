@@ -9,91 +9,21 @@
     <WriteProductVersion>true</WriteProductVersion>
     <GenerateTpy>false</GenerateTpy>
     <Name>TestHarnessCoreVerifier</Name>
-    <ProgramVersion>3.1.4026.24</ProgramVersion>
+    <ProgramVersion>3.1.4026.28</ProgramVersion>
     <Application>{63af6321-0b64-4aea-b125-ffcbeb8e5617}</Application>
     <TypeSystem>{6e8d6aa6-5f40-40a2-9d51-6f03beb37476}</TypeSystem>
     <Implicit_Task_Info>{9f7e747d-0853-4e66-9255-784759230e9f}</Implicit_Task_Info>
     <Implicit_KindOfTask>{70ca8cbf-c6e3-4b04-a305-df6cc868d02b}</Implicit_KindOfTask>
     <Implicit_Jitter_Distribution>{f9d8ecf2-de91-4903-b2fc-7efa307889d7}</Implicit_Jitter_Distribution>
     <LibraryReferences>{6abf61ae-34ec-45df-bd14-d379bcefd349}</LibraryReferences>
+    <CompilerDefines>
+    </CompilerDefines>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Doubles\ConcurrencyWitness.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\ErroringTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\FailingTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\FakeTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\FakeTestWithAllHooks.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\FakeTestWithSetup.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\FloorTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\HangingBodyTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\HangingSetupTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\HangingTeardownTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\OrderedHooksTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\OrderWitness.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\PassingTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\RecordingReporter.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\SetupFailsTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\SlowSetupTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\SpanningTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\SpyReporter.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\StallingSuite.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\VerdictOnlyReporter.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Doubles\WitnessedTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="DUTs\E_FloorStage.TcDUT">
-      <SubType>Code</SubType>
-    </Compile>
     <Compile Include="DUTs\E_PureColour.TcDUT">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="DUTs\ST_PureSample.TcDUT">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="DUTs\ST_RecordedCase.TcDUT">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Interfaces\I_ProbeWitness.TcIO">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="PlcTask.TcTTO">
@@ -102,368 +32,182 @@
     <Compile Include="POUs\MAIN.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\PRG_FloorCheck.TcPOU">
+    <Compile Include="Tests\Compare\TEST_BufferCompareFindsTheFirstDifference.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\PRG_UnitTests.TcPOU">
+    <Compile Include="Tests\Compare\TEST_CompareFloatsBitForBit.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Arbiter\TEST_ArbiterAbandonEndsThePass.TcPOU">
+    <Compile Include="Tests\Compare\TEST_CompareFloatsExactly.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Arbiter\TEST_ArbiterCurrentIsNullWhenNothingActive.TcPOU">
+    <Compile Include="Tests\Compare\TEST_CompareOtherTypesByBytes.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Arbiter\TEST_ArbiterEmptyPassIsComplete.TcPOU">
+    <Compile Include="Tests\Compare\TEST_CompareTextByContent.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Arbiter\TEST_ArbiterNotExhaustedWhileLastTestRuns.TcPOU">
+    <Compile Include="Tests\Compare\TEST_CompareTypesMustMatch.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Arbiter\TEST_ArbiterRestartsFromTheBeginning.TcPOU">
+    <Compile Include="Tests\Messages\TEST_MessagePrefixes.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Arbiter\TEST_ArbiterVisitsEveryTestOnce.TcPOU">
+    <Compile Include="Tests\Render\TEST_TypeNamesForMessages.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Assertions\TEST_AssertBufferComparisons.TcPOU">
+    <Compile Include="Tests\Render\TEST_ValueBriefShortens.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Assertions\TEST_AssertCompletedWithinCountsCompletedScans.TcPOU">
+    <Compile Include="Tests\Render\TEST_ValueRendering.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Assertions\TEST_AssertGreaterAndLessCompareTheRightWayRound.TcPOU">
+    <Compile Include="Tests\Wait\TEST_TimeoutDiagnosticWording.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Assertions\TEST_AssertInRangeIsInclusive.TcPOU">
+    <Compile Include="Tests\Wait\TEST_WaitExpiresOnTheRightCycle.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Assertions\TEST_AssertNearUsesAbsoluteTolerance.TcPOU">
+    <Compile Include="Trial\Rig\E_TrialShade.TcDUT">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Assertions\TEST_AssertNotEqualRejectsSameness.TcPOU">
+    <Compile Include="Trial\Rig\GVL_TrialRig.TcGVL">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Assertions\TEST_AssertWithinUsesRelativeTolerance.TcPOU">
+    <Compile Include="Trial\Rig\ST_TrialPadded.TcDUT">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Characterization\CHAR_Capacity.TcPOU">
+    <Compile Include="Trial\Rig\TrialPaddedValue.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Characterization\CHAR_OverflowStatistics.TcPOU">
+    <Compile Include="Trial\Rig\TrialSignal.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Characterization\CHAR_ReRunIndividual.TcPOU">
+    <Compile Include="Trial\Rig\TrialValve.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Characterization\CHAR_ReRunTests.TcPOU">
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_ArrayElementDiffers.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Characterization\CHAR_SerialExecution.TcPOU">
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_ArrayFirstByteDiffers.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Characterization\CHAR_TimeoutPrecedence.TcPOU">
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_ArrayLengthDiffers.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Characterization\CHAR_WallClockTimeout.TcPOU">
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_EnumMemberDiffers.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\EventReporter\TEST_EventReporterDoesNotCallASkipAPass.TcPOU">
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_IntAgainstDint.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\EventReporter\TEST_EventReporterIsQuietAboutPasses.TcPOU">
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_LrealSumOfTenths.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\EventReporter\TEST_EventReporterNamesASkippedAndAnErroredRun.TcPOU">
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_RealAgainstLreal.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\EventReporter\TEST_EventReporterRaisesEachOutcomeOnce.TcPOU">
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_StringAgainstWstring.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\EventReporter\TEST_EventReporterSendsAndDoesNotFail.TcPOU">
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_StringCaseDiffers.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\EventReporter\TEST_EventReporterWorksThroughTheFanout.TcPOU">
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_StructFieldDiffers.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Fanout\TEST_FanoutCarriesTheSuiteResultThrough.TcPOU">
+    <Compile Include="Trial\TK01\TEST_FAILING_TK01_TimeDiffers.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Fanout\TEST_FanoutForwardsRunStarted.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_ArrayEqualsArray.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Fanout\TEST_FanoutIsIdleIsTheAndOfEverySink.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_BoolEqualsBool.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Fanout\TEST_FanoutNotifiesEverySinkInOrder.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_EnumEqualsEnum.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Fanout\TEST_FanoutOnlyChecksGoToDetailSinks.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_IntEqualsInt.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Fanout\TEST_FanoutRefusesBeyondCapacityAndTellsTheRest.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_LrealEqualsLreal.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Fanout\TEST_FanoutSuspendSilencesEverything.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_Probe_ByteAgainstUsint.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Journal\TEST_JournalDefaultsFillOnlyWhatWasNotClaimed.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_Probe_EnumAgainstItsBaseType.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Journal\TEST_JournalResetKeepsWhatWasRegistered.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_Probe_EnumsOfDifferentTypes.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Journal\TEST_JournalSkippedIsTerminalAndNotRed.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_Probe_NanAgainstNan.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Journal\TEST_JournalTimesOutOnCycles.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_Probe_PaddedStructFromFunction.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\Journal\TEST_JournalZeroBudgetDisablesTheDeadline.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_Probe_PositiveAgainstNegativeZero.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\JUnitReporter\TEST_JUnitReporterIsBusyWhileWriting.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_Probe_StringGarbageAfterTerminator.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\JUnitReporter\TEST_JUnitReporterOpensOnRunStarted.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_StringCapacityIgnored.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\JUnitReporter\TEST_JUnitReporterRefusesWithNoPath.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_StructEqualsStruct.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\JUnitReporter\TEST_JUnitReporterReportsAFailedWrite.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_TimeEqualsTime.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\JUnitReporter\TEST_JUnitReporterWritesNothingWhenNothingRan.TcPOU">
+    <Compile Include="Trial\TK01\TEST_TK01_WstringEqualsWstring.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\JUnitReporter\TEST_JUnitReporterWritesTheDocument.TcPOU">
+    <Compile Include="Trial\TK02\TEST_FAILING_TK02_WaitOneScanShort.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\LogReporter\TEST_LogReporterAlwaysWritesFrameworkErrors.TcPOU">
+    <Compile Include="Trial\TK02\TEST_TK02_Probe_WaitStateOnRerun.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\LogReporter\TEST_LogReporterIsQuietAboutPasses.TcPOU">
+    <Compile Include="Trial\TK02\TEST_TK02_WaitMetOnTheLastAllowedScan.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\LogReporter\TEST_LogReporterNamesASkippedAndAnErroredRun.TcPOU">
+    <Compile Include="Trial\TK04_05\TEST_FAILING_TK04_FailsWhileHolding.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\LogReporter\TEST_LogReporterNarratesSkipsOnlyWhenAsked.TcPOU">
+    <Compile Include="Trial\TK04_05\TEST_FAILING_TK05_TimesOutWhileHolding.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\LogReporter\TEST_LogReporterNarratesWhenAsked.TcPOU">
+    <Compile Include="Trial\TK04_05\TEST_TK04_ObserveReleaseAssert.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Tests\LogReporter\TEST_LogReporterSummarisesASuite.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\LogReporter\TEST_LogReporterWritesFailuresAndErrors.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\PureFunctions\TEST_CompareNumericRules.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\PureFunctions\TEST_CompareOtherRules.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\PureFunctions\TEST_CompareTextRules.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\PureFunctions\TEST_StopwatchMeasuresAndFreezes.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\PureFunctions\TEST_SummaryLineComposition.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\PureFunctions\TEST_ValueBriefShortens.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\PureFunctions\TEST_ValueRendering.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Registry\TEST_RegistryCapacityAndOverflow.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Registry\TEST_RegistryClosesRegistration.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Registry\TEST_RegistryJournalRejectsBadIndex.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Registry\TEST_RegistryJournalsArePerSlot.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Registry\TEST_RegistryLookup.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Registry\TEST_RegistryPreservesOrder.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Registry\TEST_RegistryRejectsDuplicateLabel.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Registry\TEST_RegistryRejectsEmptyLabelAndNullTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Registry\TEST_RegistryResolvesOptionalHooks.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Registry\TEST_RegistrySlotCarriesItsIndex.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Runner\TEST_RunnerAbandonMakesOneFinalCall.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Runner\TEST_RunnerBodyDeadlineFires.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Runner\TEST_RunnerDrivesThePhasesInOrder.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Runner\TEST_RunnerRefusesAnEmptySlot.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Runner\TEST_RunnerRunsAMultiScanBody.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Runner\TEST_RunnerSetupDeadlineFires.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Runner\TEST_RunnerSetupDoesNotSpendTheBodyBudget.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Runner\TEST_RunnerSetupFailureSkipsTheBody.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Runner\TEST_RunnerTeardownOverrunKeepsTheVerdict.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_RegisteredAndReporterCountsAreReadable.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_RunAnnouncesItselfBeforeAnythingElse.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_RunOfOnlySkippedTestsIsSkipped.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_RunPassesWithSkipsBesideAPass.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_RunRefusingASuiteIsNeverSilent.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_RunReportsASkippedSuiteInItsPlace.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_RunReportsASuiteSkippedBeforeItsReporters.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_RunReportsEachSkippedTestByName.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_RunReRunDoesNotRunASkippedSuite.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_RunReRunReportsASkippedSuiteAgain.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_RunWithMoreSkipsThanPassesIsPassed.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_SuiteClosesRegistrationOnFirstEnable.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_SuiteDefaultsReachTheTests.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_SuiteRejectedRegistrationIsNeverSilent.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_SuiteReRunRepeatsTheRegisteredSet.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_SuiteReRunSingleRecordsNothing.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_SuiteRunsEveryRegisteredTest.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_SuiteSeparatesFailuresFromErrors.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_SuiteSkipMarksEverythingSkipped.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_SuiteSkippedAfterARejectedRegistrationIsErrored.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_SuiteSkippedWithNoLabelIsAFrameworkError.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_SuiteWithNoLabelIsAFrameworkError.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Suite\TEST_SuiteWithNothingRegisteredIsComplete.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Verdict\TEST_VerdictFailIsAPlainFailure.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Verdict\TEST_VerdictFirstFailureWinsTheSummary.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Verdict\TEST_VerdictPassDoesNotOvertakeAFailure.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Verdict\TEST_VerdictRecordsAFailure.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Verdict\TEST_VerdictReportErrorIsNotAFailure.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Verdict\TEST_VerdictSummaryLeadsWithTheStepLabel.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Verdict\TEST_VerdictUntargetedHandleIsInert.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Verdict\TEST_VerdictZeroChecksIsErrored.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Watchdog\TEST_WatchdogAbandonsAStalledSuite.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Watchdog\TEST_WatchdogMeasuresProgressNotTime.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Tests\Watchdog\TEST_WatchdogZeroDisablesIt.TcPOU">
+    <Compile Include="Trial\TK04_05\TEST_TK05_RigIsSafeAfterwards.TcPOU">
       <SubType>Code</SubType>
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Doubles" />
     <Folder Include="DUTs" />
-    <Folder Include="Interfaces" />
-    <Folder Include="Tests" />
     <Folder Include="POUs" />
-    <Folder Include="Tests\Arbiter" />
-    <Folder Include="Tests\Journal" />
-    <Folder Include="Tests\Fanout" />
-    <Folder Include="Tests\LogReporter" />
-    <Folder Include="Tests\EventReporter" />
-    <Folder Include="Tests\JUnitReporter" />
-    <Folder Include="Tests\Characterization" />
-    <Folder Include="Tests\Assertions" />
-    <Folder Include="Tests\Watchdog" />
-    <Folder Include="Tests\PureFunctions" />
-    <Folder Include="Tests\Suite" />
-    <Folder Include="Tests\Runner" />
-    <Folder Include="Tests\Verdict" />
-    <Folder Include="Tests\Registry" />
+    <Folder Include="Tests" />
+    <Folder Include="Tests\Compare" />
+    <Folder Include="Tests\Messages" />
+    <Folder Include="Tests\Render" />
+    <Folder Include="Tests\Wait" />
+    <Folder Include="Trial" />
+    <Folder Include="Trial\Rig" />
+    <Folder Include="Trial\TK01" />
+    <Folder Include="Trial\TK02" />
+    <Folder Include="Trial\TK04_05" />
   </ItemGroup>
   <ItemGroup>
+    <PlaceholderReference Include="Tc3_PlcTestFramework">
+      <DefaultResolution>Tc3_PlcTestFramework, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc3_PlcTestFramework</Namespace>
+    </PlaceholderReference>
     <PlaceholderReference Include="Tc2_Standard">
       <DefaultResolution>Tc2_Standard, * (Beckhoff Automation GmbH)</DefaultResolution>
       <Namespace>Tc2_Standard</Namespace>
@@ -489,7 +233,7 @@
   </ItemGroup>
   <ItemGroup>
     <PlaceholderResolution Include="TestHarnessCore">
-      <Resolution>[TestHarnessCore], * (None)</Resolution>
+      <Resolution>TestHarnessCore, 0.1.1 (None)</Resolution>
     </PlaceholderResolution>
   </ItemGroup>
   <ProjectExtensions>

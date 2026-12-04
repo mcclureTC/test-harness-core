@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="TEST_ScaleRaw_LargeRange" Id="{33d8dbd6-27c5-42e4-b279-006fa9f19c8b}" SpecialFunc="None">
+    <Declaration><![CDATA[{ attribute 'Name'     := 'ScaleRaw is accurate over a large range' }
+{ attribute 'Category' := 'ExampleLib/02 Floating point' }
+{ attribute 'Owner'    := 'Examples' }
+{ attribute 'Timeout'  := 't#5s' }
+FUNCTION_BLOCK TEST_ScaleRaw_LargeRange EXTENDS FB_TestCaseBase
+VAR
+    Config : ST_ScaleConfig := (RawLow := 0, RawHigh := 32767, EuLow := 0.0, EuHigh := 1000000.0);
+    Result : ST_ScaleResult;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// With large values a fixed absolute tolerance is awkward. A relative comparison
+// says "within 0.01 % of the expected value" whatever its magnitude.
+// Check how your library version interprets fPrecision before relying on it.
+Result := ScaleRaw(Raw := 16384, Config := Config);
+AssertRelEqual(fActual := Result.Value, fExpected := 500000.0, fPrecision := 1.0E-4,
+               sMessage := 'Mid-scale should be within 0.01 % of 500 000');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{d8147b18-caf6-42fa-a77a-d35a93cdca2a}">
+      <Declaration><![CDATA[METHOD CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

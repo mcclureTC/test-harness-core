@@ -1,21 +1,104 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
   <POU Name="MAIN" Id="{6ad23a12-ff60-4084-95d3-efc5edf615eb}" SpecialFunc="None">
-    <Declaration><![CDATA[// The verifier's task entry point.
-
+    <Declaration><![CDATA[// The Verifier's entry point. Declaring an instance is what registers a TF1140 test:
+// FB_TestCaseBase adds each instance to the test controller, which calls the bodies
+// when the TcTestClient asks. 12 tests; keep this count in step with the README.
 //
+// The tests under Trial are regression checks, kept from the trial that proved
+// TestHarnessCore against TF1140 2.0.6. They do not run by default. Rerun them after
+// upgrading TF1140, or after changing TestValueCompare or TestWait, and compare the
+// results with the ones recorded in each test:
+//   TK01        TestValueCompare gives the same verdict as TF1140's AssertEqual
+//   TK02        TestWait expires on exactly the right scan
+//   TK04, TK05  a test that fails or times out while holding an output releases it
+// Use one compiler define at a time:
+//   INCLUDE_TRIAL_TK01  the 27 TK01 tests alone, without the Verifier's 12:
+//                       expect 12 to pass and 15 to fail, with no 'DISAGREE'
+//   INCLUDE_TRIAL       the Verifier's 12, plus TK02, TK04 and TK05 (7) and the
+//                       simulated valve: expect 16 to pass and 3 to fail
+// Tests named TEST_FAILING_ fail on purpose. Run them with TcTestClientCli: the
+// TcTestClient GUI of 2.0.6 cannot read the INCLUDE_TRIAL test list.
+PROGRAM MAIN
+VAR
+{IF NOT defined (INCLUDE_TRIAL_TK01)}
+	// Compare
+	CompareTypesMustMatch                : TEST_CompareTypesMustMatch;
+	CompareFloatsExactly                 : TEST_CompareFloatsExactly;
+	CompareFloatsBitForBit               : TEST_CompareFloatsBitForBit;
+	CompareTextByContent                 : TEST_CompareTextByContent;
+	CompareOtherTypesByBytes             : TEST_CompareOtherTypesByBytes;
+	BufferCompareFindsTheFirstDifference : TEST_BufferCompareFindsTheFirstDifference;
 
-// The floor check stands alone and runs first: it proves the harness can run a
+	// Render
+	ValueRendering                       : TEST_ValueRendering;
+	ValueBriefShortens                   : TEST_ValueBriefShortens;
+	TypeNamesForMessages                 : TEST_TypeNamesForMessages;
 
-// test at all, WITHOUT using the harness to prove it. Read PRG_FloorCheck.AllGood
+	// Wait
+	WaitExpiresOnTheRightCycle           : TEST_WaitExpiresOnTheRightCycle;
+	TimeoutDiagnosticWording             : TEST_TimeoutDiagnosticWording;
 
-// before trusting anything in PRG_UnitTests - if the runner is broken, every test
+	// Messages
+	MessagePrefixes                      : TEST_MessagePrefixes;
+{END_IF}
 
-// reports NotStarted and that looks exactly like a wiring mistake.
-PROGRAM MAIN]]></Declaration>
+{IF defined (INCLUDE_TRIAL_TK01)}
+	// TK01: both should find these equal
+	TK01IntEqualsInt                      : TEST_TK01_IntEqualsInt;
+	TK01StringCapacityIgnored             : TEST_TK01_StringCapacityIgnored;
+	TK01LrealEqualsLreal                  : TEST_TK01_LrealEqualsLreal;
+	TK01BoolEqualsBool                    : TEST_TK01_BoolEqualsBool;
+	TK01TimeEqualsTime                    : TEST_TK01_TimeEqualsTime;
+	TK01WstringEqualsWstring              : TEST_TK01_WstringEqualsWstring;
+	TK01ArrayEqualsArray                  : TEST_TK01_ArrayEqualsArray;
+	TK01EnumEqualsEnum                    : TEST_TK01_EnumEqualsEnum;
+	TK01StructEqualsStruct                : TEST_TK01_StructEqualsStruct;
+
+	// TK01: both should find these unequal (fail on purpose)
+	FailingTK01IntAgainstDint             : TEST_FAILING_TK01_IntAgainstDint;
+	FailingTK01StringCaseDiffers          : TEST_FAILING_TK01_StringCaseDiffers;
+	FailingTK01LrealSumOfTenths           : TEST_FAILING_TK01_LrealSumOfTenths;
+	FailingTK01RealAgainstLreal           : TEST_FAILING_TK01_RealAgainstLreal;
+	FailingTK01ArrayElementDiffers        : TEST_FAILING_TK01_ArrayElementDiffers;
+	FailingTK01ArrayFirstByteDiffers      : TEST_FAILING_TK01_ArrayFirstByteDiffers;
+	FailingTK01ArrayLengthDiffers         : TEST_FAILING_TK01_ArrayLengthDiffers;
+	FailingTK01EnumMemberDiffers          : TEST_FAILING_TK01_EnumMemberDiffers;
+	FailingTK01TimeDiffers                : TEST_FAILING_TK01_TimeDiffers;
+	FailingTK01StringAgainstWstring       : TEST_FAILING_TK01_StringAgainstWstring;
+	FailingTK01StructFieldDiffers         : TEST_FAILING_TK01_StructFieldDiffers;
+
+	// TK01 probes: cases where TF1140's rule is not obvious; the result is recorded in each
+	TK01ProbePaddedStructFromFunction     : TEST_TK01_Probe_PaddedStructFromFunction;
+	TK01ProbeEnumAgainstItsBaseType       : TEST_TK01_Probe_EnumAgainstItsBaseType;
+	TK01ProbeEnumsOfDifferentTypes        : TEST_TK01_Probe_EnumsOfDifferentTypes;
+	TK01ProbeByteAgainstUsint             : TEST_TK01_Probe_ByteAgainstUsint;
+	TK01ProbePositiveAgainstNegativeZero  : TEST_TK01_Probe_PositiveAgainstNegativeZero;
+	TK01ProbeNanAgainstNan                : TEST_TK01_Probe_NanAgainstNan;
+	TK01ProbeStringGarbageAfterTerminator : TEST_TK01_Probe_StringGarbageAfterTerminator;
+{END_IF}
+
+{IF defined (INCLUDE_TRIAL)}
+	// TK02: TestWait polled once per scan
+	TK02WaitMetOnTheLastAllowedScan       : TEST_TK02_WaitMetOnTheLastAllowedScan;
+	FailingTK02WaitOneScanShort           : TEST_FAILING_TK02_WaitOneScanShort;
+	TK02ProbeWaitStateOnRerun             : TEST_TK02_Probe_WaitStateOnRerun;
+
+	// TK04 and TK05: holding an output
+	TK04ObserveReleaseAssert              : TEST_TK04_ObserveReleaseAssert;
+	FailingTK04FailsWhileHolding          : TEST_FAILING_TK04_FailsWhileHolding;
+	FailingTK05TimesOutWhileHolding       : TEST_FAILING_TK05_TimesOutWhileHolding;
+	TK05RigIsSafeAfterwards               : TEST_TK05_RigIsSafeAfterwards;
+{END_IF}
+END_VAR]]></Declaration>
     <Implementation>
-      <ST><![CDATA[PRG_FloorCheck();
-PRG_UnitTests();]]></ST>
+      <ST><![CDATA[{IF defined (INCLUDE_TRIAL)}
+// The simulated rig runs every scan, before the tests, as real I/O would.
+GVL_TrialRig.Valve();
+{END_IF}
+
+// The test controller talks to the TcTestClient and runs the queued tests. Call it every cycle.
+Tc3_PlcTestFramework.F_CallTestController();]]></ST>
     </Implementation>
   </POU>
 </TcPlcObject>

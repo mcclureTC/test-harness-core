@@ -1,0 +1,141 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="ByteBuffer" Id="{32bc3318-42b3-40fc-ae5e-edeefb3390e4}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK ByteBuffer
+VAR
+    _Data : POINTER TO BYTE;
+    _Size : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+    ByteBuffer
+
+    A block of bytes allocated from the router memory with __NEW. Allocate() and
+    Release() must be paired: a missing Release() is a memory leak, which the
+    TF1140 memory checks are designed to catch. Never call Allocate() cyclically.
+*)
+]]></ST>
+    </Implementation>
+    <Method Name="Allocate" Id="{ad207c22-7ea9-49fb-9076-6e048dfeb842}">
+      <Declaration><![CDATA[METHOD PUBLIC Allocate : BOOL
+VAR_INPUT
+    RequestedSize : UDINT;  // number of bytes
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF (_Data <> 0) OR_ELSE (RequestedSize = 0) THEN
+    Allocate := FALSE;
+    RETURN;
+END_IF
+_Data := __NEW(BYTE, RequestedSize);
+IF _Data = 0 THEN
+    Allocate := FALSE;
+    RETURN;
+END_IF
+MEMSET(destAddr := _Data, fillByte := 0, n := RequestedSize);
+_Size := RequestedSize;
+Allocate := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Release" Id="{b093a092-8a7d-44c0-bc66-37c2a6f9e615}">
+      <Declaration><![CDATA[METHOD PUBLIC Release : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Data <> 0 THEN
+    __DELETE(_Data);
+END_IF
+_Data := 0;
+_Size := 0;
+Release := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="WriteByte" Id="{b049a938-4f23-475c-9f70-57c44fbae7e2}">
+      <Declaration><![CDATA[METHOD PUBLIC WriteByte : BOOL
+VAR_INPUT
+    Position : UDINT;
+    Data     : BYTE;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF (_Data = 0) OR (Position >= _Size) THEN
+    WriteByte := FALSE;
+    RETURN;
+END_IF
+_Data[Position] := Data;
+WriteByte := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ReadByte" Id="{9c7cf79c-b65c-4d14-9a14-74bc215cad70}">
+      <Declaration><![CDATA[METHOD PUBLIC ReadByte : BYTE
+VAR_INPUT
+    Position : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF (_Data = 0) OR (Position >= _Size) THEN
+    ReadByte := 0;
+    RETURN;
+END_IF
+ReadByte := _Data[Position];
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_exit" Id="{c9e6a2bb-2d36-4d34-8524-74b0aafb6ece}">
+      <Declaration><![CDATA[METHOD FB_exit : BOOL
+VAR_INPUT
+    bInCopyCode : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT bInCopyCode THEN
+    Release();
+END_IF
+FB_exit := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Address" Id="{eec4007f-4900-4ac7-9bd4-f660cf9ed5c7}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Address : PVOID
+]]></Declaration>
+      <Get Name="Get" Id="{25699b3a-a004-463a-99ca-e9eed12c7e6b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Address := _Data;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Size" Id="{e1374082-5ddd-487c-9b24-5dbba3e10545}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Size : UDINT
+]]></Declaration>
+      <Get Name="Get" Id="{3dbf89b8-f977-48f6-8eb2-0ebd0bc045f4}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Size := _Size;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsAllocated" Id="{1a05d497-570f-4e61-b4c3-5afab66ccddd}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsAllocated : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{0ec435e3-e6a2-4f3f-9483-3444de5fc340}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsAllocated := (_Data <> 0);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

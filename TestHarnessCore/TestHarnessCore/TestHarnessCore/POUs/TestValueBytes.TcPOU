@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TestValueBytes" Id="{ce33eff3-6500-48a8-a86e-630a23bb31ed}" SpecialFunc="None">
+    <Declaration><![CDATA[// Renders the first 16 bytes of any value as hex, in memory order: '16#0A1B...'.
+//
+// The fallback for values with no friendlier form (enums, structs, arrays,
+// pointers), and the tie-breaker when two floats differ by less than their
+// rendered text can show.
+FUNCTION TestValueBytes : T_MaxString
+VAR_INPUT
+	Value : ANY;
+END_VAR
+VAR
+	ByteAt : POINTER TO BYTE;
+	Shown  : DINT;
+	Index  : DINT;
+END_VAR
+VAR CONSTANT
+	MaxShown : DINT := 16;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[ByteAt         := Value.pValue;
+Shown          := MIN(TO_DINT(Value.diSize), MaxShown);
+TestValueBytes := '16#';
+FOR Index := 0 TO Shown - 1 DO
+	TestValueBytes := CONCAT(TestValueBytes, BYTE_TO_HEXSTR(in := ByteAt[Index], iPrecision := 2, bLoCase := FALSE));
+END_FOR
+IF TO_DINT(Value.diSize) > Shown THEN
+	TestValueBytes := CONCAT(TestValueBytes, '...');
+END_IF]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

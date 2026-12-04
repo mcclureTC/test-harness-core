@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="TestBufferCompare" Id="{d55a696c-d1a1-4f8a-9977-864bc3142045}" SpecialFunc="None">
+    <Declaration><![CDATA[// Compares two byte regions: length first, then each byte, reporting the offset
+// of the first difference. TF1140 has no byte comparison.
+//
+//     Comparison := TestBufferCompare(Expected := ADR(ExpectedFrame), ExpectedLength := SIZEOF(ExpectedFrame),
+//                                     Actual := Received, ActualLength := ReceivedLength);
+//     Assert(bCondition := Comparison.IsEqual, sMessage := Comparison.Diagnostic);
+//
+// A null pointer is reported as Environment, not as a value difference: nothing was
+// compared, so nothing about the code under test was shown to be wrong.
+FUNCTION TestBufferCompare : ST_CompareResult
+VAR_INPUT
+	Expected       : POINTER TO BYTE;
+	ExpectedLength : UDINT;   // bytes
+	Actual         : POINTER TO BYTE;
+	ActualLength   : UDINT;   // bytes
+END_VAR
+VAR
+	Index : DINT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[TestBufferCompare.IsEqual    := FALSE;
+TestBufferCompare.Kind       := E_FailureKind.ValueMismatch;
+TestBufferCompare.Diagnostic := '';
+TestBufferCompare.Expected   := '';
+TestBufferCompare.Actual     := '';
+
+IF (Expected = 0) OR (Actual = 0) THEN
+	TestBufferCompare.Kind       := E_FailureKind.Environment;
+	TestBufferCompare.Diagnostic := 'null buffer';
+	RETURN;
+END_IF
+
+// Lengths first, so a size difference is reported as one rather than as a
+// difference at whatever byte happens to differ.
+IF ExpectedLength <> ActualLength THEN
+	TestBufferCompare.Kind       := E_FailureKind.SizeMismatch;
+	TestBufferCompare.Expected   := CONCAT(LREAL_TO_FMTSTR(in := TO_LREAL(ExpectedLength), iPrecision := 0, bRound := FALSE), ' bytes');
+	TestBufferCompare.Actual     := CONCAT(LREAL_TO_FMTSTR(in := TO_LREAL(ActualLength), iPrecision := 0, bRound := FALSE), ' bytes');
+	TestBufferCompare.Diagnostic := CONCAT(CONCAT(CONCAT('expected ', TestBufferCompare.Expected), ', actual '), TestBufferCompare.Actual);
+	RETURN;
+END_IF
+
+FOR Index := 0 TO TO_DINT(ExpectedLength) - 1 DO
+	IF Expected[Index] <> Actual[Index] THEN
+		TestBufferCompare.Expected   := CONCAT('16#', BYTE_TO_HEXSTR(in := Expected[Index], iPrecision := 2, bLoCase := FALSE));
+		TestBufferCompare.Actual     := CONCAT('16#', BYTE_TO_HEXSTR(in := Actual[Index], iPrecision := 2, bLoCase := FALSE));
+		TestBufferCompare.Diagnostic := CONCAT(CONCAT(CONCAT(CONCAT(CONCAT('differs at byte ', LREAL_TO_FMTSTR(in := TO_LREAL(Index), iPrecision := 0, bRound := FALSE)), ': expected '), TestBufferCompare.Expected), ', actual '), TestBufferCompare.Actual);
+		RETURN;
+	END_IF
+END_FOR
+
+TestBufferCompare.IsEqual := TRUE;
+TestBufferCompare.Kind    := E_FailureKind.None;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <DUT Name="ST_ScaleConfig" Id="{75119967-98e8-4981-918d-817a640dc7e2}">
+    <Declaration><![CDATA[// Linear scaling from a raw analog count range to an engineering-unit range.
+TYPE ST_ScaleConfig :
+STRUCT
+    RawLow  : INT;      // raw count at the bottom of the range
+    RawHigh : INT;      // raw count at the top of the range
+    EuLow   : LREAL;    // engineering value at RawLow
+    EuHigh  : LREAL;    // engineering value at RawHigh
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>
